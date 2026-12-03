@@ -16,10 +16,15 @@ vi.mock("@/lib/tools-db", () => ({
 }));
 vi.mock("@/lib/assessments-db", () => ({ insertAssessment: vi.fn() }));
 vi.mock("@/lib/assessment-ai", () => ({ runAssessmentPipeline: vi.fn(async () => ({ kind: "timeout" })) }));
+// Demo usage as the database would report it (Decision 012).
+const usage = vi.hoisted(() => ({ result: { data: { mine: 0, all_demo: 0 } as unknown, error: null as unknown } }));
+const rpc = vi.hoisted(() => vi.fn(() => ({ single: async () => usage.result })));
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ rpc }) }));
 
 import { POST } from "./route";
 import { insertAssessment } from "@/lib/assessments-db";
 import { runAssessmentPipeline } from "@/lib/assessment-ai";
+import { getCurrentMember } from "@/lib/auth";
 
 function call(id = "tool-1") {
   const req = new Request(`http://localhost/api/tools/${id}/assess`, { method: "POST" });
@@ -41,5 +46,44 @@ describe("POST /api/tools/{id}/assess when the AI is slow or down", () => {
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ error: "Assessment unavailable, your tool is saved, try again." });
     expect(insertAssessment).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/tools/{id}/assess for demo visitors (Decision 012)", () => {
+  const demoMember = { userId: "anon-1", email: "", displayName: "Demo visitor", orgId: "demo-1", isDemo: true };
+
+  it("over the daily limit → 429 before any AI call, nothing written", async () => {
+    vi.mocked(getCurrentMember).mockResolvedValueOnce(demoMember);
+    vi.mocked(runAssessmentPipeline).mockClear();
+    usage.result = { data: { mine: 3, all_demo: 3 }, error: null };
+    const res = await call();
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toMatch(/^Demo limit reached/);
+    expect(runAssessmentPipeline).not.toHaveBeenCalled();
+    expect(insertAssessment).not.toHaveBeenCalled();
+  });
+
+  it("usage can't be read → 429 (fails closed), no AI call", async () => {
+    vi.mocked(getCurrentMember).mockResolvedValueOnce(demoMember);
+    vi.mocked(runAssessmentPipeline).mockClear();
+    usage.result = { data: null, error: { code: "PGRST", message: "down" } };
+    const res = await call();
+    expect(res.status).toBe(429);
+    expect(runAssessmentPipeline).not.toHaveBeenCalled();
+  });
+
+  it("under the limit → the normal assessment runs", async () => {
+    vi.mocked(getCurrentMember).mockResolvedValueOnce(demoMember);
+    vi.mocked(runAssessmentPipeline).mockClear();
+    usage.result = { data: { mine: 1, all_demo: 10 }, error: null };
+    const res = await call();
+    expect(res.status).toBe(504); // the mocked AI times out; the point is that it was called
+    expect(runAssessmentPipeline).toHaveBeenCalledOnce();
+  });
+
+  it("real (non-demo) members never hit the demo limit check", async () => {
+    rpc.mockClear();
+    await call();
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

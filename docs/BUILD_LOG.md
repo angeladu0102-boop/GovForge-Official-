@@ -407,13 +407,46 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 ---
 
-## Nov 26, 2026 — Where to resume
-**State:** Stages 0–6 done and merged (PRs #1–#10). Live: **https://govforge-app.vercel.app**. This handoff is on `docs/handoff-nov26` (merge its PR).
+## Dec 3, 2026 — Workstream 1: Public demo sandbox
+**Why:** GovForge is linked from Ang's TPM portfolio. Recruiters clicking the live link hit a sign-in wall. They need to land on the same URL and get in at once.
 
-**Portfolio gaps, in order** (see TRACKER checklist):
-1. **README case study.** Needed first for job applications; Discovery marked "in progress", honestly.
-2. **B9:** clear message for a user with no organization. Fix *before* interviews (Claude Code).
-3. **Interviews:** 0 of 12. Run 3+ with the live app; synthesize; update the PRD's H1–H3.
-4. **Stage 7:** 2 events, 1 SQL metric, /case-study page, LinkedIn post (after the interview insights).
+**What we did** (branch `feat/demo-sandbox`):
+- Signed-out visitors at the live URL see a landing with **Try the demo**; the sign-in page has a demo link too.
+- One click signs in as a Supabase **anonymous user** and creates their **own demo organization** with 5 sample tools, already assessed (1 Low, 2 Medium, 2 High; written by hand, so $0 in AI calls).
+- AI limit for demo visitors: 3 per visitor and 100 for everyone per 24 hours, checked before Claude is called. If usage can't be read, the app refuses (fails closed).
+- Cleanup: a daily job inside Supabase (pg_cron) deletes sandboxes older than 24 hours; `scripts/reset-demo.mjs` does it on demand.
+- Gate on dev: 79/79 unit, AI eval pass, 21/21 database isolation (9 new demo checks). See [test results §6](test-results.md).
 
-**Where to work:** code changes (B9, Stage 7, /case-study page) in Claude Code in this folder. Writing (README draft, interview script, synthesis, LinkedIn) can happen in the Claude app; bring the results back into this repo as files.
+**Decisions**
+- [Decision 012](decisions/012-public-demo-access.md): a private sandbox per visitor rather than one shared demo account. A public link means visitors must not spoil it for each other, and the existing org isolation does the work.
+- Cleanup runs in the database, not as a Vercel Cron job, so no admin key lives on Vercel.
+- CAPTCHA deferred to the backlog (B11); Supabase's per-IP rate limit and the daily cleanup bound abuse for now.
+
+**Concepts learned**
+- Anonymous sign-in: a real user account with no email, flagged `is_anonymous` in its session token.
+- Database function ("security definer"): code that runs inside the database with extra rights, but only does one narrow thing for the caller.
+- Rate limit / quota: count recent use, refuse past a ceiling, before spending money.
+- Fail closed: when the system can't tell whether something is allowed, it says no.
+- Scheduled job (cron): a task the database runs on a timetable.
+
+**TPM concepts**
+- Decision under a real constraint: chose the option that removed the biggest risk (visitors spoiling the demo), not the cheapest build.
+- Cost guardrails: per-user limit plus a global ceiling, so the worst case is known in advance.
+- Reuse a proven control (org isolation) instead of adding a special case.
+- Staging first: dev and preview before prod.
+
+**What went wrong**
+- The dev Supabase project had paused after a week idle (free plan). Restored it before running the migrations; the release checklist already warns about this for prod.
+- The first "Try the demo" click on the preview showed "unavailable". It worked after finishing the dev setup; *(Ang: note which step was missing, for the prod checklist)*.
+- Preview screenshots: this cloud workspace can't reach Google Fonts, so local preview builds used temporary local font copies (not committed).
+
+---
+
+## Dec 3, 2026 — Where to resume
+**State:** Stages 0–6 merged (PRs #1–#10). Workstream 1 (public demo) is on `feat/demo-sandbox`, in PR, **not merged**. Dev has migrations 004 and 004b, anonymous sign-ins and pg_cron. **Prod does not yet.**
+
+**Next steps, in order:**
+1. Finish the manual checks on the preview: demo steps 2–6 and the 6 API checks as user B ([test results §6](test-results.md)).
+2. Prod release: in **govforge-prod**, turn on anonymous sign-ins and pg_cron, run 004 then 004b. Then merge the PR and click through the demo on https://govforge-app.vercel.app.
+3. Workstream 2: ground assessments in the EU AI Act and NIST AI RMF (ADR 013).
+4. Still open from Nov 26: README case study, B9, interviews (0 of 12), Stage 7.

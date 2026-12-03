@@ -21,7 +21,14 @@ async function UserMenu() {
 
   return (
     <div className="flex items-center gap-4 text-sm">
-      {member ? (
+      {member?.isDemo ? (
+        <span className="flex items-center gap-2 text-ink/70">
+          <span className="border border-brass/60 bg-brass/10 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
+            Demo sandbox
+          </span>
+          <span className="hidden sm:inline">Private to you · cleared after 24 hours</span>
+        </span>
+      ) : member ? (
         <span className="text-ink/70">
           Signed in as <span className="font-medium text-ink">{member.displayName}</span>
         </span>
@@ -31,7 +38,7 @@ async function UserMenu() {
         <span className="text-risk-high">Your account isn&apos;t linked to an organization yet.</span>
       )}
       <form action={signOut}>
-        <button type="submit" className="btn-ghost">Sign out</button>
+        <button type="submit" className="btn-ghost">{member?.isDemo ? "Leave demo" : "Sign out"}</button>
       </form>
     </div>
   );

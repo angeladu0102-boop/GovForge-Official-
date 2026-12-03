@@ -3,11 +3,26 @@ import { Suspense } from "react";
 import { AppHeader } from "@/components/app-header";
 import { LocalDate } from "@/components/local-date";
 import { RiskBadge } from "@/components/risk-badge";
-import { getCurrentMember } from "@/lib/auth";
+import { DemoLanding } from "@/components/demo-landing";
+import { getCurrentMember, hasSession } from "@/lib/auth";
 import type { RegisterRisk } from "@/lib/register";
 import { listRegister } from "@/lib/tools-db";
 
 export default function Home() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-paper" />}>
+      <HomeGate />
+    </Suspense>
+  );
+}
+
+/** Signed out: the demo landing (Decision 012). Signed in (real or demo): the register. */
+async function HomeGate() {
+  if (!(await hasSession())) return <DemoLanding />;
+  return <RegisterPage />;
+}
+
+function RegisterPage() {
   return (
     <div className="min-h-screen bg-paper">
       <AppHeader />

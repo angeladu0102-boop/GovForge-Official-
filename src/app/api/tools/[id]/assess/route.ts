@@ -1,6 +1,7 @@
 // POST /api/tools/{id}/assess: run the AI risk assessment (tech spec §3.1, §3.9).
 //   201 assessment (status complete or insufficient_info)
 //   401 not signed in · 404 tool not found (or another org's)
+//   429 demo visitor over the daily AI limit (Decision 012), checked before any AI call
 //   502 AI unavailable / invalid twice · 504 took too long · 500 couldn't save
 // Saving a tool never depends on this route: the tool is already saved before Assess is clicked.
 import { NextResponse, type NextRequest } from "next/server";
@@ -8,6 +9,8 @@ import { toSnapshot } from "@/lib/assessment";
 import { runAssessmentPipeline } from "@/lib/assessment-ai";
 import { insertAssessment, type NewAssessment } from "@/lib/assessments-db";
 import { getCurrentMember } from "@/lib/auth";
+import { demoQuota } from "@/lib/demo";
+import { createClient } from "@/lib/supabase/server";
 import { getTool } from "@/lib/tools-db";
 
 // Lets the host run this route for up to 60 s; our own budget stops at 55 s.
@@ -25,6 +28,12 @@ export async function POST(_request: NextRequest, ctx: RouteContext<"/api/tools/
   const { id } = await ctx.params;
   const tool = await getTool(id); // row-level security: own organization only
   if (!tool) return NextResponse.json({ error: "Tool not found" }, { status: 404 });
+
+  // Demo sandboxes: check the daily AI limit before spending anything (Decision 012).
+  if (member.isDemo) {
+    const quota = demoQuota(await readDemoUsage());
+    if (!quota.allowed) return NextResponse.json({ error: quota.message }, { status: 429 });
+  }
 
   const snapshot = toSnapshot(tool); // exactly what the AI sees ("inputs used")
   const result = await runAssessmentPipeline(snapshot, startedAt); // thin check → floor → Claude → max()
@@ -62,4 +71,15 @@ export async function POST(_request: NextRequest, ctx: RouteContext<"/api/tools/
     console.error("[POST /api/tools/:id/assess]", error);
     return NextResponse.json({ error: "Couldn't save the assessment. Your tool is saved; try again." }, { status: 500 });
   }
+}
+
+/** Demo AI usage in the last 24 hours, counted by the database; null if it can't be read. */
+async function readDemoUsage() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("demo_ai_usage").single<{ mine: number; all_demo: number }>();
+  if (error || !data) {
+    console.error("[assess] demo usage lookup failed:", error?.code, error?.message);
+    return null;
+  }
+  return { mine: data.mine, allDemo: data.all_demo };
 }

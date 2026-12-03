@@ -36,6 +36,13 @@
   .btn-primary:disabled {
     @apply cursor-wait opacity-60;
   }
+  /* "Try the demo" sits on the dark ink panel, so it flips to paper. */
+  .btn-demo {
+    @apply bg-paper text-ink;
+  }
+  .btn-demo:hover:not(:disabled) {
+    @apply bg-moss text-paper;
+  }
   .btn-ghost {
     @apply border border-ink/20 px-3 py-1.5 text-ink/80 transition-colors hover:border-ink hover:text-ink;
   }

@@ -1,6 +1,7 @@
 // Runs before every request. Two jobs:
 // 1. Refresh the Supabase session cookie so sign-in doesn't silently expire.
-// 2. Gatekeeper: pages send signed-out users to /login; API routes answer 401.
+// 2. Gatekeeper: pages send signed-out users to /login (except the home page, which shows
+//    the demo landing); API routes answer 401.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -33,11 +34,13 @@ export async function proxy(request: NextRequest) {
   const signedIn = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
   const onLoginPage = path === "/login";
+  // The home page shows the demo landing to signed-out visitors (Decision 012).
+  const isPublicPage = onLoginPage || path === "/";
 
   if (!signedIn && path.startsWith("/api/")) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
-  if (!signedIn && !onLoginPage) {
+  if (!signedIn && !isPublicPage) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   if (signedIn && onLoginPage) {
