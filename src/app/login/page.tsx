@@ -1,3 +1,4 @@
+import { DemoButton } from "@/components/demo-button";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Sign in · GovForge" };
@@ -26,6 +27,9 @@ export default function LoginPage() {
           <p className="mt-2 text-sm text-ink/60">Accounts are created by your administrator.</p>
           <div className="mt-8">
             <LoginForm />
+          </div>
+          <div className="mt-10 border-t border-ink/10 pt-6">
+            <DemoButton variant="link" />
           </div>
         </div>
       </section>
