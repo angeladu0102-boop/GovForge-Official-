@@ -12,13 +12,6 @@ export type Member = {
   isDemo: boolean;
 };
 
-/** Is anyone signed in at all (including a demo visitor)? Cheap: no database lookup. */
-export async function hasSession(): Promise<boolean> {
-  await connection();
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  return Boolean(data?.claims?.sub);
-}
 
 /** Returns the signed-in member, or null if not signed in (or not in an organization). */
 export async function getCurrentMember(): Promise<Member | null> {
