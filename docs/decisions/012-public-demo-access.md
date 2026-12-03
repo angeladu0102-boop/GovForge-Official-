@@ -28,6 +28,12 @@ The link is public, so the main risk is visitors spoiling the demo for each othe
 - A failed AI call (timeout, invalid output) costs money but saves no row, so it isn't counted. With a ceiling of 100 that's acceptable.
 - Two quick double-clicks can let a visitor slightly exceed 3 (both checks pass before either saves). Acceptable; the global ceiling still bounds cost.
 
+## Amendment, Dec 3: sign-ups on in prod
+Supabase counts an anonymous visitor as a new sign-up, so with "Allow new users to sign up" off (Decision 010), every demo visitor is refused ("Signups not allowed"). Prod now has sign-ups **on**, with "Confirm email" kept on.
+- **Risk:** GovForge has no sign-up page, but someone calling Supabase directly could create an email account.
+- **Why it's acceptable:** such an account has no `members` row, so row-level security returns nothing from any table. That is the same "no organization" case the isolation checks already cover. Admins still create real accounts.
+- **Watch:** Authentication → Users for unexpected email accounts. If they appear, add CAPTCHA (B11).
+
 ## Not done yet (backlog)
 - **CAPTCHA on "Try the demo"** (Supabase recommends it for anonymous sign-ins). For now, Supabase's built-in rate limit on anonymous sign-ins (per IP, per hour) and the daily cleanup bound abuse. Add Turnstile if sign-ups spike.
 - A cap on tools per sandbox (stops one visitor adding thousands of rows before cleanup).
