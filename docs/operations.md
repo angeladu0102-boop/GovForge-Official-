@@ -29,13 +29,15 @@ Vercel variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (p
 ## Release checklist (every merge to `main` is a release)
 **Before merging**
 - [ ] `npm test` passes and `npm run build` passes; the PR's preview link works (sign in with test account A).
-- [ ] Database change? Run the new migration in **dev**, test, then in **prod**, *before* merging code that needs it. Migrations only add (never drop or rename what live code uses).
+- [ ] Database change? Run the new migration in **dev**, test, then in **prod**, *before* merging code that needs it. Migrations only add (never drop or rename what live code uses). The PR template has a required checkbox for this (added after the Dec 3 incident).
+- [ ] Supabase setting change (Auth providers, extensions)? Apply it in **prod** before merging, same as a migration.
 - [ ] New or changed environment variable? Set it in Vercel for **Production and Preview**, with the exact name. `NEXT_PUBLIC_` only for browser-safe values. Secrets are always marked **Sensitive**.
 - [ ] Never paste a key or password into chat, a ticket or a screenshot. If one leaks: create new → update everywhere → test → revoke old → log it.
 
 **After merging (smoke test, 3 minutes)**
 - [ ] Vercel deployment shows **Ready**.
 - [ ] Live site: sign in → register loads → open one tool → Assess works.
+- [ ] Live site, private window: **Try the demo** → sandbox with 5 sample tools → Leave demo returns to sign-in.
 - [ ] Vercel **Logs**: no new red errors.
 
 **If something is broken**
@@ -57,3 +59,4 @@ Vercel variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (p
 | Nov 26, 2026 | Blank register, save refused | Launch only | New prod user had no `members` row | Ran the provisioning SQL | Provisioning steps above; B9 shows a clear message |
 | Nov 26, 2026 | Dev Claude key pasted into the AI chat | None seen; key revoked within minutes | A Vercel warning was copied together with the key value | Rotated (see rotation log) | Checklist: never paste values; copy only warning text. Secrets marked Sensitive |
 | Nov 26, 2026 | A second Vercel project (`gov-forge-official`) served 500 on every page | None (unshared address) | The repo had been imported into Vercel twice; the copy had no environment variables. GitHub showed both deploys green (a build check, not a working-site check) | Duplicate deleted (now 404) | One Vercel project per app; after-merge smoke test uses the real address |
+| Dec 3, 2026 | Live register blank for real users; "Try the demo" failed | About 30 min; Ang's own prod account only (no outside users yet). No data lost | PR #12 merged before migration 004 ran in prod. The new code asked for `organizations.is_demo`, which prod didn't have, so the member lookup failed. Separately, prod had anonymous sign-ins and new sign-ups off, and Supabase counts an anonymous visitor as a new sign-up | Fixed forward: ran 004 and 004b in prod, turned on anonymous sign-ins and sign-ups (Decision 012 amendment) | The PR said "before merging" but nothing enforced it: added a PR template with a required prod-migration checkbox; checklist now covers Supabase settings and a demo smoke test |

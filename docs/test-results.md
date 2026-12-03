@@ -113,8 +113,8 @@ Note: the server stops itself at 55 s (two 25 s attempts, so about 50 s in pract
 | Unit tests (`npm test`) | ✅ PASS (79/79: the original 60 + 19 new; E7 stubbed floor still passes) |
 | AI eval (`npm run eval`) | ✅ PASS (E1–E6 within range, 0 under-ratings, E6 "not enough information" without an AI call) |
 | Isolation, database (`npm run check:orgs`) | ✅ PASS (21/21: the original 12 unchanged + 9 demo checks) |
-| Isolation, API (manual, section 4b) | ⏳ To re-run as user B on the preview |
-| Demo click-through on the preview | ⏳ Steps 2–6 below |
+| Isolation, API (manual, section 4b) | ✅ PASS (6/6, user B on the preview) |
+| Demo click-through | ✅ PASS (steps 1–6, on the live site after the prod release) |
 
 **New unit tests (19)**
 | File | Tests | What it covers |
@@ -135,16 +135,16 @@ Note: the server stops itself at 55 s (two 25 s attempts, so about 50 s in pract
 | 20 | Visitors and real users can't run the cleanup | ✅ |
 | 21 | Sample assessments don't count against the AI limit | ✅ |
 
-**Demo click-through on the preview (manual)**
+**Demo click-through (manual; step 1 on the preview, steps 2–6 on the live site)**
 | # | Step | Expected | Result |
 |---|---|---|---|
 | 1 | Private window → preview URL | Landing, not the sign-in page | ✅ |
-| 2 | Try the demo | Register with "Demo sandbox" tag, 5 tools, High first | ⏳ |
-| 3 | Open a sample tool | Assessment with reasons, controls, "Model: demo-sample", not out of date | ⏳ |
-| 4 | Add a tool, Assess 4 times | 3 run; the 4th says "Demo limit reached… Your tool is saved." | ⏳ |
-| 5 | Second private window → Try the demo | A fresh sandbox without the first window's tool | ⏳ |
-| 6 | Leave demo | Back on the landing | ⏳ |
+| 2 | Try the demo | Register with "Demo sandbox" tag, 5 tools, High first | ✅ |
+| 3 | Open a sample tool | Assessment with reasons, controls, "Model: demo-sample", not out of date | ✅ |
+| 4 | Add a tool, Assess 4 times | 3 run; the 4th says "Demo limit reached… Your tool is saved." | ✅ |
+| 5 | Second private window → Try the demo | A fresh sandbox without the first window's tool | ✅ |
+| 6 | Leave demo | Back on the landing | ✅ |
 
 **Known follow-ups (not blocking):** CAPTCHA on "Try the demo" (B11), a tool cap per sandbox (B12), one critical `npm audit` finding in dev-only tooling (B13; the app's production packages have 0). Each `check:orgs` run leaves 2 throwaway sandboxes for the daily cleanup.
 
-**Release gate: ⏳ automated gates PASS; manual checks pending.** Before merging: apply migrations 004 and 004b and the two Supabase settings to **govforge-prod**.
+**Release gate: ✅ PASS** (Dec 3, 2026). Released in PR #12. Note: the merge happened before the prod migrations; see the Dec 3 incident in [operations.md](operations.md#incidents).
