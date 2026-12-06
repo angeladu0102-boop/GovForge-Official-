@@ -10,7 +10,7 @@ export type RiskLevel = (typeof RISK_LEVELS)[number];
 type DataType = (typeof DATA_TYPES)[number];
 
 const FLOOR_RULES: { level: RiskLevel; dataTypes: DataType[] }[] = [
-  { level: "High", dataTypes: ["Financial data"] },
+  { level: "High", dataTypes: ["Health data", "Financial data"] },
   {
     level: "Medium",
     dataTypes: [
@@ -18,7 +18,6 @@ const FLOOR_RULES: { level: RiskLevel; dataTypes: DataType[] }[] = [
       "Customer personal data",
       "Employee personal data",
       "Source code",
-      "Health data",
     ],
   },
 ];
