@@ -81,8 +81,10 @@ describe("isOutOfDate ([D2]: any input sent to the AI changed)", () => {
   ])("changed %s → out of date", (_field, change) => {
     expect(isOutOfDate({ ...tool, ...change }, snapshot)).toBe(true);
   });
-  it("team is not sent to the AI, so it isn't part of the snapshot", () => {
-    expect(Object.keys(snapshot).sort()).toEqual(["dataTypes", "name", "purpose", "vendor"]);
+    it("removed data type → out of date", () => {
+    expect(isOutOfDate({ ...tool, dataTypes: [tool.dataTypes[0]] }, snapshot)).toBe(true);
+  });
+  it("team is not sent to the AI, so it isn't part of the snapshot", () => {  expect(Object.keys(snapshot).sort()).toEqual(["dataTypes", "name", "purpose", "vendor"]);
   });
 });
 
