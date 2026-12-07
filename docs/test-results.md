@@ -10,6 +10,7 @@ Each section has a pass/fail result. The deploy gate at the end passes only if e
 | 3. AI eval (E1–E6 real, E7 stubbed floor) | ✅ PASS |
 | 4. Two-organization isolation | ✅ PASS (12/12 database, 6/6 API) |
 | 5. AI timeout (over 60 s) | ✅ PASS (after fixing bug B7) |
+| 7. Continuous integration (every PR) | ✅ PASS (83/83) |
 
 ---
 
@@ -146,8 +147,6 @@ Note: the server stops itself at 55 s (two 25 s attempts, so about 50 s in pract
 | 6 | Leave demo | Back on the landing | ⏳ |
 
 **Known follow-ups (not blocking):** CAPTCHA on "Try the demo" (B11), a tool cap per sandbox (B12), one critical `npm audit` finding in dev-only tooling (B13; the app's production packages have 0). Each `check:orgs` run leaves 2 throwaway sandboxes for the daily cleanup.
-
-| 7. Continuous integration (every PR) | ✅ PASS (83/83) |
 
 **Release gate: ⏳ automated gates PASS; manual checks pending.** Before merging: apply migrations 004 and 004b and the two Supabase settings to **govforge-prod**.
 
