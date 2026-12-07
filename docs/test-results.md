@@ -10,6 +10,7 @@ Each section has a pass/fail result. The deploy gate at the end passes only if e
 | 3. AI eval (E1–E6 real, E7 stubbed floor) | ✅ PASS |
 | 4. Two-organization isolation | ✅ PASS (12/12 database, 6/6 API) |
 | 5. AI timeout (over 60 s) | ✅ PASS (after fixing bug B7) |
+| 7. Continuous integration (every PR) | ✅ PASS (83/83) |
 
 ---
 
@@ -148,3 +149,28 @@ Note: the server stops itself at 55 s (two 25 s attempts, so about 50 s in pract
 **Known follow-ups (not blocking):** CAPTCHA on "Try the demo" (B11), a tool cap per sandbox (B12), one critical `npm audit` finding in dev-only tooling (B13; the app's production packages have 0). Each `check:orgs` run leaves 2 throwaway sandboxes for the daily cleanup.
 
 **Release gate: ⏳ automated gates PASS; manual checks pending.** Before merging: apply migrations 004 and 004b and the two Supabase settings to **govforge-prod**.
+
+---
+
+## 7. Continuous integration: automated promise checks (Dec 7, 2026)
+**Branch:** `add-ci-tests` · **Workflow:** `.github/workflows/tests.yml`
+
+**What changed:** until now, unit tests ran only when Angela ran `npm test` on her Mac (sections 1 and 6). From today, GitHub Actions runs every unit test on every pull request and every change to `main`. A red check means the change breaks a promise and must not be merged.
+
+**Proof it works (regression demo):** moving Health data from High to Medium on purpose turned the check red (4 failed, 75 passed), including a test in a different file that checks the whole assessment flow. Reverting it turned the check green.
+
+**New promise checks (4)**
+| Promise, in plain words | Test name | Source |
+|---|---|---|
+| Adding harmless data never lowers a tool's risk floor (public + health data is still High) | `adding harmless data never lowers the floor` | [D1], [D5] |
+| Removing a data type marks the old assessment "Out of date" | `removed data type → out of date` | PRD story 2 |
+| Changing only capital letters doesn't mark an assessment "Out of date" | `capitalization change only → still current` | Product decision, Dec 7 |
+| A 12-word purpose still counts as enough, even with extra spaces | `12 words with extra spaces between them still passes` | [D4] |
+
+**What must pass before launch**
+| Gate | How it runs | Why |
+|---|---|---|
+| All unit tests (83/83) | ✅ Automatic, every PR (CI) | Free, fast, needs no secrets or database |
+| AI eval (`npm run eval`) | Manual, before release | Calls the real Claude API, so it costs money per run |
+| Organization isolation (`npm run check:orgs`) | Manual, before release | Needs a real database and its keys |
+| Click-through on the preview | Manual, before release | Checks what a person sees, which unit tests can't |

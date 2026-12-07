@@ -49,6 +49,9 @@ describe("thinInputCheck ([D4]: under 12 words → insufficient, no AI call)", (
   it("ignores extra spaces", () => {
     expect(thinInputCheck("   a    b   ")).not.toBeNull();
   });
+  it("12 words with extra spaces between them still passes", () => {
+    expect(thinInputCheck("one  two  three four five six seven eight nine ten eleven   twelve")).toBeNull();
+  });
 });
 
 describe("isOutOfDate ([D2]: any input sent to the AI changed)", () => {
@@ -80,6 +83,12 @@ describe("isOutOfDate ([D2]: any input sent to the AI changed)", () => {
     ["data types", { dataTypes: [...tool.dataTypes, "Health data"] }],
   ])("changed %s → out of date", (_field, change) => {
     expect(isOutOfDate({ ...tool, ...change }, snapshot)).toBe(true);
+  });
+  it("removed data type → out of date", () => {
+    expect(isOutOfDate({ ...tool, dataTypes: [tool.dataTypes[0]] }, snapshot)).toBe(true);
+  });
+  it("capitalization change only → still current", () => {
+    expect(isOutOfDate({ ...tool, purpose: "transcribes CLIENT meetings" }, snapshot)).toBe(false);
   });
   it("team is not sent to the AI, so it isn't part of the snapshot", () => {
     expect(Object.keys(snapshot).sort()).toEqual(["dataTypes", "name", "purpose", "vendor"]);
