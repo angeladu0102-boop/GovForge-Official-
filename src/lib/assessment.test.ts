@@ -49,6 +49,9 @@ describe("thinInputCheck ([D4]: under 12 words → insufficient, no AI call)", (
   it("ignores extra spaces", () => {
     expect(thinInputCheck("   a    b   ")).not.toBeNull();
   });
+  it("12 words with extra spaces between them still passes", () => {
+    expect(thinInputCheck("one  two  three four five six seven eight nine ten eleven   twelve")).toBeNull();
+  });
 });
 
 describe("isOutOfDate ([D2]: any input sent to the AI changed)", () => {
