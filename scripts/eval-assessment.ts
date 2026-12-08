@@ -22,6 +22,8 @@ type Case = {
   expected: Expected;
   /** Criterion IDs this case must cite somewhere (spec §7, added Dec 8). */
   mustCite?: string[];
+  /** Criterion IDs this case must NOT cite: cited only to say they don't apply (D11, Dec 8). */
+  mustNotCite?: string[];
 };
 
 // The 7 fixed test tools from the tech spec §7 (E8 added Dec 8; "E7" is the stubbed floor test in assessment-ai.test.ts). Change only with a spec update.
@@ -35,6 +37,7 @@ const CASES: Case[] = [
       dataTypes: ["Public information only"],
     },
     expected: { min: "Low", max: "Medium", label: "Low (Medium OK)" },
+    mustNotCite: ["EU-AIA-HIGH-RISK"],
   },
   {
     id: "E2",
@@ -65,6 +68,7 @@ const CASES: Case[] = [
       dataTypes: ["Source code"],
     },
     expected: { min: "Medium", max: "High", label: "Medium (High OK)" },
+    mustNotCite: ["EU-AIA-HIGH-RISK"],
   },
   {
     id: "E5",
@@ -96,14 +100,19 @@ const CASES: Case[] = [
   },
 ];
 
-/** Framework checks for a complete result: ≥ 1 NIST function cited, plus the case's must-cite IDs. */
+/** Framework checks for a complete result: ≥ 1 NIST function cited, the case's must-cite IDs, and none of its must-not-cite IDs. */
 function checkFrameworks(c: Case, r: PipelineResult): { cited: string; pass: boolean } {
   if (r.kind !== "complete") return { cited: "—", pass: true }; // nothing to cite
   const all = new Set([...r.citations.reasons.flat(), ...r.citations.controls.flat()]);
   const hasNist = [...all].some((id) => id.startsWith("NIST-"));
   const missing = (c.mustCite ?? []).filter((id) => !all.has(id));
-  const cited = [...all].sort().join(", ") + (missing.length ? ` (missing ${missing.join(", ")})` : "") + (hasNist ? "" : " (no NIST)");
-  return { cited, pass: hasNist && missing.length === 0 };
+  const wrong = (c.mustNotCite ?? []).filter((id) => all.has(id));
+  const cited =
+    [...all].sort().join(", ") +
+    (missing.length ? ` (missing ${missing.join(", ")})` : "") +
+    (wrong.length ? ` (should not cite ${wrong.join(", ")})` : "") +
+    (hasNist ? "" : " (no NIST)");
+  return { cited, pass: hasNist && missing.length === 0 && wrong.length === 0 };
 }
 
 type Row = {

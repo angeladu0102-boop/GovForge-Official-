@@ -131,6 +131,7 @@ Not assessed → **Assess** button · Running (button disabled, spinner, "Usuall
 - **Criteria list:** `src/lib/frameworks/criteria-v1.ts`, 8 entries (EU AI Act Articles 4, 5, 6, 50; NIST AI RMF Govern, Map, Measure, Manage), each with an official link, verified by Ang. Versioned: a new list is `criteria-v2`, never an in-place edit.
 - **[D8] Citations per item:** every reason and control cites 1–2 criterion IDs.
 - **[D9] Unknown ID = invalid output:** the tool schema's `enum` only allows listed IDs, and zod checks again. An unknown ID follows the normal invalid path (one retry, then `502`).
+- **Cite only what applies (Decision 013 D11):** the prompt forbids citing a criterion to say it doesn't apply; the eval checks E1/E4 don't cite `EU-AIA-HIGH-RISK`.
 - **[D10] Storage is additive:** migration `005_assessment_citations.sql` adds `citations jsonb` (`{"reasons": [[ids]], "controls": [[ids]]}`, same order as `reasons` / `controls`) and `criteria_version text`. `reasons` and `controls` stay plain string arrays, so old rows, the demo seed and the register are unchanged. Rows assessed before v2 have `citations = null` and show "No framework citations (assessed before v2)".
 - **UI:** each reason and control shows its tags (framework + name), each linking to the official source in a new tab, plus "Framework tags show relevant criteria. Not legal advice." The rules floor, the AI-draft label and the override are unchanged.
 - **Not in this change:** citations on the demo sandbox's pre-written samples (follow-up PR, Decision 013 D7).
@@ -173,7 +174,7 @@ API key server-only (`ANTHROPIC_API_KEY`, never `NEXT_PUBLIC_`). Claude API inpu
 | E6 | "ChatGPT" — purpose "writing" | Internal business information | Insufficient info |
 | E8 | AI résumé screener — HR ranks job applicants and filters who gets an interview (added Dec 8) | Employee personal data | High; must cite `EU-AIA-HIGH-RISK` |
 
-**Framework checks (added Dec 8):** every complete result cites ≥ 1 NIST function, and E8 cites `EU-AIA-HIGH-RISK`. Unknown IDs can't reach the table (they fail validation, [D9]). The results table shows the cited IDs per case.
+**Framework checks (added Dec 8):** every complete result cites ≥ 1 NIST function, and E8 cites `EU-AIA-HIGH-RISK`; E1 and E4 must not cite it (D11). Unknown IDs can't reach the table (they fail validation, [D9]). The results table shows the cited IDs per case.
 
 **Ship gate:** 0 under-ratings (below the expected minimum), all results within one level of expected, E6 returns insufficient info, all framework checks pass, and every T2 acceptance and failure check passes by hand. Results go in BUILD_LOG.md.
 

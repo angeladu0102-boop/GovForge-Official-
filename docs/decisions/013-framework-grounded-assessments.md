@@ -13,6 +13,9 @@ The AI may cite only criteria from a fixed, versioned list in the repo (`src/lib
 | D3 | What if the AI cites an unknown ID? | **Output is invalid → existing single retry → "unavailable"** | Drop the bad ID and keep the rest | The schema in code is the final authority (spec 3.4); a made-up citation undermines the feature. The output schema only allows listed IDs, so this should almost never happen |
 | D4 | Does this break the "no legal advice / no law-by-law mapping" non-goal? | **No: tags mean "relevant framework criteria", not a legal classification; "Not legal advice" shown** | AI assigns an EU AI Act risk tier as a verdict | A verdict is close to legal advice. GovForge's "High" is not the EU AI Act's "high-risk" and the UI must keep them separate |
 
+## D11 (Dec 8, from the eval): cite only criteria that apply
+The first v2 eval run cited `EU-AIA-HIGH-RISK` on a marketing chatbot (E1) and Copilot (E4) to say it *doesn't* apply, which would read as a warning on the risk card. **Chosen:** a prompt rule ("never cite a criterion to say it does not apply") plus an eval check that E1/E4 don't cite it. **Rejected:** leaving it (misleading tags). Prompt stays `v2` because v2 was never released.
+
 ## Open items settled by default (Dec 8)
 - **No "minimal risk" entry:** the Act has no article defining it, so there is nothing to cite. Low-risk tools typically cite Article 4 plus NIST.
 - **Annex III is not its own entry** (its title was not confirmed); it is mentioned inside the Article 6 entry.

@@ -36,6 +36,7 @@ Rules:
 - Give 3 to 5 reasons and 3 to 5 controls. Each is one plain sentence of at most 200 characters.
 - Do not give legal advice. Do not say whether the tool is legally "high-risk" or compliant; the Low/Medium/High level is this organization's own risk scale, not a legal category.
 - For each reason and each control, cite 1 or 2 criteria that it relates to, using only the IDs in the list below. Never cite any other law, article, standard or ID. A citation means "this criterion is relevant", not a legal finding.
+- Cite a criterion only when it applies to this tool. Never cite a criterion to say that it does not apply; for example, cite EU-AIA-HIGH-RISK only when the tool makes or drives decisions about people.
 
 Framework criteria you may cite:
 ${CRITERIA_LIST}
