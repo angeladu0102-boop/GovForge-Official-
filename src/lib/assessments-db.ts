@@ -1,7 +1,7 @@
 // Database reads/writes for assessments, shared by API routes and pages.
 // Row-level security (migration 003) limits every query to the signed-in user's organization.
 import { createClient } from "@/lib/supabase/server";
-import { ASSESSMENT_COLUMNS, rowToAssessment, type Assessment, type AssessmentRow, type InputsSnapshot } from "@/lib/assessment";
+import { ASSESSMENT_COLUMNS, rowToAssessment, type Assessment, type AssessmentRow, type Citations, type InputsSnapshot } from "@/lib/assessment";
 import { pickLatest, type AssessmentSummary } from "@/lib/register";
 import type { RiskLevel } from "@/lib/risk-rules";
 
@@ -47,6 +47,8 @@ export type NewAssessment = {
       riskLevel: RiskLevel;
       reasons: string[];
       controls: string[];
+      citations: Citations; // [D10]
+      criteriaVersion: string;
     }
   | { status: "insufficient_info"; missingInfo: string[] }
 );
@@ -73,6 +75,8 @@ export async function insertAssessment(a: NewAssessment): Promise<Assessment> {
     risk_level: complete?.riskLevel ?? null,
     reasons: complete?.reasons ?? null,
     controls: complete?.controls ?? null,
+    citations: complete?.citations ?? null,
+    criteria_version: complete?.criteriaVersion ?? null,
     missing_info: a.status === "insufficient_info" ? a.missingInfo : null,
   };
 
