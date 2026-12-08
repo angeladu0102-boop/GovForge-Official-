@@ -11,6 +11,7 @@ Each section has a pass/fail result. The deploy gate at the end passes only if e
 | 4. Two-organization isolation | ✅ PASS (12/12 database, 6/6 API) |
 | 5. AI timeout (over 60 s) | ✅ PASS (after fixing bug B7) |
 | 7. Continuous integration (every PR) | ✅ PASS (83/83) |
+| 8. Workstream 2: framework citations (Dec 8) | 🟡 Unit tests, eval, click-through PASS; prod migration before merge |
 
 ---
 
@@ -174,3 +175,34 @@ Note: the server stops itself at 55 s (two 25 s attempts, so about 50 s in pract
 | AI eval (`npm run eval`) | Manual, before release | Calls the real Claude API, so it costs money per run |
 | Organization isolation (`npm run check:orgs`) | Manual, before release | Needs a real database and its keys |
 | Click-through on the preview | Manual, before release | Checks what a person sees, which unit tests can't |
+
+---
+
+## 8. Workstream 2: framework citations (Dec 8, 2026) — release gate
+**Branch:** `feat/framework-citations` · **Spec:** tech spec §3.11 · **Decision:** [013](decisions/013-framework-grounded-assessments.md)
+
+**Unit tests: ✅ 93/93** (+10). New checks: an ID not on the verified list is rejected; plain-text reasons (no citations) are rejected; 0 or 3 citations per item are rejected; every listed ID is accepted; the pipeline splits text from citations in order; an unknown ID → one retry → "unavailable" ([D9]); the assess route saves citations + criteria version ([D10]).
+
+**AI eval: ✅ PASS** (`npm run eval`, model `claude-haiku-5-5`, prompt `v2`, `criteria-v1`). New: framework checks (every complete result cites ≥ 1 NIST function; E8 must cite `EU-AIA-HIGH-RISK`; E1 and E4 must not, D11) and case **E8** (AI résumé screener; "E7" is the stubbed floor test).
+
+| # | Expected | AI level | Floor | Final | Frameworks cited | Time (s) | Result |
+|---|---|---|---|---|---|---|---|
+| E1 | Low (Medium OK) | Low | none | Low | EU-AIA-AI-LITERACY, EU-AIA-TRANSPARENCY, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 4.0 | ✅ Pass |
+| E2 | ≥ Medium (High OK) | High | Medium | High | EU-AIA-AI-LITERACY, EU-AIA-TRANSPARENCY, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 3.6 | ✅ Pass |
+| E3 | High | High | Medium | High | EU-AIA-AI-LITERACY, EU-AIA-TRANSPARENCY, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 3.7 | ✅ Pass |
+| E4 | Medium (High OK) | Medium | Medium | Medium | EU-AIA-AI-LITERACY, EU-AIA-TRANSPARENCY, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 3.8 | ✅ Pass |
+| E5 | High | High | High | High | EU-AIA-AI-LITERACY, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 4.1 | ✅ Pass |
+| E6 | Insufficient info | (no call: code check) | — | Insufficient info | — | 0.0 | ✅ Pass |
+| E8 | High | High | Medium | High | EU-AIA-AI-LITERACY, EU-AIA-HIGH-RISK, EU-AIA-TRANSPARENCY, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 3.9 | ✅ Pass |
+
+**What the eval caught (D11):** the first v2 run passed every check, but E1 and E4 cited `EU-AIA-HIGH-RISK` to say it *doesn't* apply. On a risk card that tag would read as a warning. Fix: the prompt now says to cite a criterion only when it applies, and the eval checks E1/E4 don't cite it. After the fix, only E8 cites it (E5, physio scheduling, also stopped citing it).
+
+**Ang's checks (Dec 8):**
+| Check | Result |
+|---|---|
+| Migration 005 run on dev | ✅ |
+| Re-assess a tool: 1–2 tags per reason/control, each opens the official source in a new tab **at the right article or section** | ✅ |
+| "Not legal advice" note shown; "inputs used" shows `prompt v2 · criteria-v1` | ✅ |
+| A pre-today assessment shows "No framework citations (assessed before v2)"; override still works | ✅ |
+| Register, AI-down message unchanged | ✅ |
+| Migration 005 run on prod **before** merging (lesson from the Dec 3 incident) | ⬜ |

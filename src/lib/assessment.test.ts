@@ -1,14 +1,22 @@
 // Unit tests for assessment rules: output validation, thin input ([D4]), out of date ([D2]), override input.
 import { describe, expect, it } from "vitest";
 import { aiOutputSchema, isOutOfDate, overrideInputSchema, thinInputCheck, toSnapshot } from "@/lib/assessment";
+import { CRITERIA } from "@/lib/frameworks/criteria-v1";
 
-const three = ["one reason", "two reason", "three reason"];
+const cite = (text: string, criteria: string[] = ["NIST-MAP"]) => ({ text, criteria });
+const three = [cite("one reason"), cite("two reason"), cite("three reason")];
 
 describe("aiOutputSchema rejects anything but a valid result", () => {
   const valid = { status: "complete", risk_level: "Medium", reasons: three, controls: three };
 
   it("accepts a valid complete result", () => {
     expect(aiOutputSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("accepts every ID on the verified list", () => {
+    for (const c of CRITERIA) {
+      expect(aiOutputSchema.safeParse({ ...valid, reasons: [cite("a", [c.id]), ...three.slice(1)] }).success).toBe(true);
+    }
   });
 
   it("accepts a valid insufficient_info result", () => {
@@ -21,8 +29,15 @@ describe("aiOutputSchema rejects anything but a valid result", () => {
     ["missing level", { ...valid, risk_level: undefined }],
     ["2 reasons", { ...valid, reasons: three.slice(0, 2) }],
     ["6 controls", { ...valid, controls: [...three, ...three] }],
-    ["a reason over 200 characters", { ...valid, reasons: [...three.slice(0, 2), "x".repeat(201)] }],
-    ["an empty reason", { ...valid, reasons: [...three.slice(0, 2), "  "] }],
+    ["a reason over 200 characters", { ...valid, reasons: [...three.slice(0, 2), cite("x".repeat(201))] }],
+    ["an empty reason", { ...valid, reasons: [...three.slice(0, 2), cite("  ")] }],
+    // [D8]/[D9] framework citations (spec §3.11)
+    ["a reason as plain text (no citations)", { ...valid, reasons: ["one", "two", "three"] }],
+    ["a criterion ID not on the list", { ...valid, controls: [...three.slice(0, 2), cite("c", ["EU-AIA-ARTICLE-99"])] }],
+    ["a made-up NIST ID", { ...valid, reasons: [...three.slice(0, 2), cite("r", ["NIST-GOVERN-1.1"])] }],
+    ["an item citing nothing", { ...valid, reasons: [...three.slice(0, 2), cite("r", [])] }],
+    ["an item citing 3 criteria", { ...valid, reasons: [...three.slice(0, 2), cite("r", ["NIST-MAP", "NIST-GOVERN", "NIST-MANAGE"])] }],
+    ["an extra field on an item", { ...valid, reasons: [...three.slice(0, 2), { ...cite("r"), source: "x" }] }],
     ["an extra field", { ...valid, note: "extra text" }],
     ["insufficient_info with a guessed level", { status: "insufficient_info", missing_info: ["x"], risk_level: "Low" }],
     ["insufficient_info with nothing to add", { status: "insufficient_info", missing_info: [] }],

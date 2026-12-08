@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { LocalDate } from "@/components/local-date";
 import { RiskBadge } from "@/components/risk-badge";
 import { effectiveLevel, type Assessment } from "@/lib/assessment";
+import { findCriterion } from "@/lib/frameworks/criteria-v1";
 import { RISK_LEVELS, rank, type RiskLevel } from "@/lib/risk-rules";
 
 const BROWSER_TIMEOUT_MS = 60_000; // acceptance criterion: over 60 s → stop and show "Try again"
@@ -191,14 +192,16 @@ function CompleteResult({ assessment: a, onOverridden, flash }: {
       )}
 
       <h3 className="mt-6 text-xs font-medium uppercase tracking-[0.14em] text-ink/60">Why</h3>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
-        {a.reasons.map((r) => <li key={r}>{r}</li>)}
-      </ul>
+      <CitedList items={a.reasons} citations={a.citations?.reasons} />
 
       <h3 className="mt-5 text-xs font-medium uppercase tracking-[0.14em] text-ink/60">Recommended controls</h3>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
-        {a.controls.map((c) => <li key={c}>{c}</li>)}
-      </ul>
+      <CitedList items={a.controls} citations={a.citations?.controls} />
+
+      <p className="mt-4 text-xs text-ink/60">
+        {a.citations
+          ? "Framework tags show relevant criteria from the EU AI Act and NIST AI RMF. Not legal advice; GovForge's Low/Medium/High is not a legal risk category."
+          : "No framework citations (assessed before v2). Re-assess to add them."}
+      </p>
 
       <details className="mt-5 text-sm text-ink/70">
         <summary className="cursor-pointer">
@@ -209,7 +212,7 @@ function CompleteResult({ assessment: a, onOverridden, flash }: {
           <dt className="text-ink/50">Vendor</dt><dd>{a.inputsSnapshot.vendor || "—"}</dd>
           <dt className="text-ink/50">Purpose</dt><dd>{a.inputsSnapshot.purpose}</dd>
           <dt className="text-ink/50">Data types</dt><dd>{a.inputsSnapshot.dataTypes.join(", ")}</dd>
-          <dt className="text-ink/50">Model</dt><dd className="font-mono text-xs">{a.model} · prompt {a.promptVersion}</dd>
+          <dt className="text-ink/50">Model</dt><dd className="font-mono text-xs">{a.model} · prompt {a.promptVersion}{a.criteriaVersion ? ` · ${a.criteriaVersion}` : ""}</dd>
         </dl>
       </details>
 
@@ -221,6 +224,42 @@ function CompleteResult({ assessment: a, onOverridden, flash }: {
         </button>
       )}
     </div>
+  );
+}
+
+/** A list of reasons or controls, each with its framework tags (spec §3.11, [D8]). */
+function CitedList({ items, citations }: { items: string[]; citations?: string[][] }) {
+  return (
+    <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-ink">
+      {items.map((text, i) => (
+        <li key={`${i}-${text}`}>
+          {text}
+          {citations?.[i] && citations[i].length > 0 && (
+            <span className="mt-1 flex flex-wrap gap-1.5">
+              {citations[i].map((id) => <FrameworkTag key={id} id={id} />)}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One clickable tag that opens the criterion's official source in a new tab. */
+function FrameworkTag({ id }: { id: string }) {
+  const c = findCriterion(id);
+  const style = "inline-block border border-ink/20 px-1.5 py-0.5 font-mono text-[11px] text-ink/70";
+  if (!c) return <span className={style}>{id}</span>; // a future list version; never shown as a link we can't vouch for
+  return (
+    <a
+      href={c.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`${c.locator} (opens the official source)`}
+      className={`${style} hover:border-moss hover:text-moss`}
+    >
+      {c.label} ↗
+    </a>
   );
 }
 

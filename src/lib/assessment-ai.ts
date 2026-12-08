@@ -4,6 +4,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { MODEL, PROMPT_VERSION, aiOutputSchema, thinInputCheck, type AiOutput, type InputsSnapshot } from "@/lib/assessment";
 import { computeFloor, finalLevel, type Floor, type RiskLevel } from "@/lib/risk-rules";
+import { CRITERIA, CRITERIA_IDS, CRITERIA_VERSION } from "@/lib/frameworks/criteria-v1";
+import type { Citations } from "@/lib/assessment";
 
 const TOOL_NAME = "submit_assessment";
 export const PER_ATTEMPT_MS = 25_000; // leaves room for one retry inside the 60 s promise
@@ -15,7 +17,10 @@ export type AiResult =
   | { kind: "unavailable" }; // AI down, error status, or invalid twice → 502
 
 // ---------------------------------------------------------------------------
-// Prompt v1 (PROMPT_VERSION in assessment.ts). Change both together.
+// Prompt v2 (PROMPT_VERSION in assessment.ts). Change both together.
+// v2 (Dec 8, spec §3.11): reasons and controls cite criteria from criteria-v1.
+const CRITERIA_LIST = CRITERIA.map((c) => `- ${c.id} (${c.label}): ${c.whenRelevant}`).join("\n");
+
 // ---------------------------------------------------------------------------
 const SYSTEM_PROMPT = `You are a first-pass AI-tool risk reviewer for a small or mid-sized organization (10-500 staff). An IT or operations lead has registered an AI tool their people use. Give a consistent first view of its privacy, security and compliance risk. A human reviews your result before anyone relies on it.
 
@@ -29,11 +34,27 @@ Rules:
 - Each reason must refer to something specific in the tool details (the data types, the purpose, the vendor or the name).
 - Each control must be a concrete action an IT lead can take, such as "Turn off chat history and model training in the admin settings" or "Allow only the enterprise plan, which has a data processing agreement".
 - Give 3 to 5 reasons and 3 to 5 controls. Each is one plain sentence of at most 200 characters.
-- Do not give legal advice and do not cite specific laws or articles.
+- Do not give legal advice. Do not say whether the tool is legally "high-risk" or compliant; the Low/Medium/High level is this organization's own risk scale, not a legal category.
+- For each reason and each control, cite 1 or 2 criteria that it relates to, using only the IDs in the list below. Never cite any other law, article, standard or ID. A citation means "this criterion is relevant", not a legal finding.
+- Cite a criterion only when it applies to this tool. Never cite a criterion to say that it does not apply; for example, cite EU-AIA-HIGH-RISK only when the tool makes or drives decisions about people.
+
+Framework criteria you may cite:
+${CRITERIA_LIST}
 - If you cannot tell what the tool is used for, who uses it, or what information goes into it, set status to "insufficient_info" and list what to add in missing_info. Do not guess a risk level in that case.
 - Use American spelling.
 
 Submit your answer with the ${TOOL_NAME} tool.`;
+
+// [D9] The enum means the model can only pick listed IDs; zod checks again after.
+const CITED_ITEM = {
+  type: "object",
+  properties: {
+    text: { type: "string", maxLength: 200 },
+    criteria: { type: "array", items: { type: "string", enum: CRITERIA_IDS }, minItems: 1, maxItems: 2 },
+  },
+  required: ["text", "criteria"],
+  additionalProperties: false,
+} as const;
 
 const TOOL: Anthropic.Tool = {
   name: TOOL_NAME,
@@ -46,17 +67,17 @@ const TOOL: Anthropic.Tool = {
       risk_level: { type: "string", enum: ["Low", "Medium", "High"] },
       reasons: {
         type: "array",
-        items: { type: "string", maxLength: 200 },
+        items: CITED_ITEM,
         minItems: 3,
         maxItems: 5,
-        description: "Why this level; each refers to something in the tool details.",
+        description: "Why this level; each refers to something in the tool details and cites 1-2 criteria.",
       },
       controls: {
         type: "array",
-        items: { type: "string", maxLength: 200 },
+        items: CITED_ITEM,
         minItems: 3,
         maxItems: 5,
-        description: "Concrete actions an IT lead can take.",
+        description: "Concrete actions an IT lead can take; each cites 1-2 criteria.",
       },
       missing_info: {
         type: "array",
@@ -171,6 +192,8 @@ export type PipelineResult =
       riskLevel: RiskLevel; // final = max(floor, AI)
       reasons: string[];
       controls: string[];
+      citations: Citations; // [D10]
+      criteriaVersion: string;
       model: string;
       promptVersion: string;
     }
@@ -200,8 +223,13 @@ export async function runAssessmentPipeline(snapshot: InputsSnapshot, startedAt 
     aiLevel: out.risk_level,
     floor,
     riskLevel: finalLevel(floor, out.risk_level),
-    reasons: out.reasons,
-    controls: out.controls,
+    reasons: out.reasons.map((r) => r.text),
+    controls: out.controls.map((c) => c.text),
+    citations: {
+      reasons: out.reasons.map((r) => r.criteria),
+      controls: out.controls.map((c) => c.criteria),
+    },
+    criteriaVersion: CRITERIA_VERSION,
     model: MODEL,
     promptVersion: PROMPT_VERSION,
   };

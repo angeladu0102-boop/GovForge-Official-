@@ -87,3 +87,26 @@ describe("POST /api/tools/{id}/assess for demo visitors (Decision 012)", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/tools/{id}/assess saves framework citations ([D10], spec §3.11)", () => {
+  it("a complete result is saved with its citations and criteria version → 201", async () => {
+    const citations = { reasons: [["NIST-MAP"], ["NIST-MAP"], ["EU-AIA-TRANSPARENCY"]], controls: [["NIST-GOVERN"], ["NIST-MANAGE"], ["EU-AIA-AI-LITERACY"]] };
+    vi.mocked(runAssessmentPipeline).mockResolvedValueOnce({
+      kind: "complete",
+      aiLevel: "High",
+      floor: { level: "High", reason: "Handles Health data" },
+      riskLevel: "High",
+      reasons: ["r1", "r2", "r3"],
+      controls: ["c1", "c2", "c3"],
+      citations,
+      criteriaVersion: "criteria-v1",
+      model: "claude-haiku-5-5",
+      promptVersion: "v2",
+    });
+    vi.mocked(insertAssessment).mockClear();
+    vi.mocked(insertAssessment).mockResolvedValueOnce({ id: "a-1" } as never);
+    const res = await call();
+    expect(res.status).toBe(201);
+    expect(insertAssessment).toHaveBeenCalledWith(expect.objectContaining({ status: "complete", citations, criteriaVersion: "criteria-v1" }));
+  });
+});

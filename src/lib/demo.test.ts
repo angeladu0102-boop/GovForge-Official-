@@ -46,7 +46,10 @@ describe("demo sample tools (migration 004)", () => {
   it.each(seed.map((t) => [t.name, t] as const))("%s is a valid tool and a valid assessment", (_name, t) => {
     expect(toolInputSchema.safeParse({ name: t.name, vendor: t.vendor, purpose: t.purpose, team: t.team, dataTypes: t.data_types }).success).toBe(true);
     expect(thinInputCheck(t.purpose)).toBeNull(); // detailed enough that a real assessment would run
-    expect(aiOutputSchema.safeParse({ status: "complete", risk_level: t.ai_level, reasons: t.reasons, controls: t.controls }).success).toBe(true);
+    // Samples are pre-v2 rows (no citations yet; Decision 013 D7 follow-up), so check the stored text rules:
+    // a valid level and 3–5 items of 1–200 characters each.
+    const cite = (items: string[]) => items.map((text) => ({ text, criteria: ["NIST-MAP"] }));
+    expect(aiOutputSchema.safeParse({ status: "complete", risk_level: t.ai_level, reasons: cite(t.reasons), controls: cite(t.controls) }).success).toBe(true);
     expect([...t.data_types].sort()).toEqual(t.data_types); // matches toSnapshot, so never "Out of date"
   });
 

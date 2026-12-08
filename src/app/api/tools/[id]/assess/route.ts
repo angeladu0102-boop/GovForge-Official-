@@ -62,6 +62,8 @@ export async function POST(_request: NextRequest, ctx: RouteContext<"/api/tools/
           riskLevel: result.riskLevel,
           reasons: result.reasons,
           controls: result.controls,
+          citations: result.citations, // [D10]
+          criteriaVersion: result.criteriaVersion,
         };
 
   try {
