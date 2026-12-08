@@ -79,10 +79,11 @@ export function isOutOfDate(
 ): boolean {
   const now = toSnapshot(tool);
   const then = toSnapshot(snapshot);
+    const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase(); // capitals don't change meaning
   return (
-    now.name !== then.name ||
-    now.vendor !== then.vendor ||
-    now.purpose !== then.purpose ||
+    !same(now.name, then.name) ||
+    !same(now.vendor, then.vendor) ||
+    !same(now.purpose, then.purpose) ||
     now.dataTypes.join("|") !== then.dataTypes.join("|")
   );
 }

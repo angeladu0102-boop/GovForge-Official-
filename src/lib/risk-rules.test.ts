@@ -29,8 +29,12 @@ describe("computeFloor: every data type", () => {
     expect(computeFloor(["Health data", "Financial data"])?.reason).toBe("Handles Health data and Financial data");
   });
 
-  it("public + internal only → no floor", () => {
+    it("public + internal only → no floor", () => {
     expect(computeFloor(["Public information only", "Internal business information"])).toBeNull();
+  });
+
+  it("adding harmless data never lowers the floor", () => {
+    expect(computeFloor(["Public information only", "Health data"])?.level).toBe("High");
   });
 });
 
