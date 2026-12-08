@@ -2,10 +2,11 @@
 // Full design: docs/tech-spec-ai-assessment.md. No secrets or AI calls in this file.
 import { z } from "zod";
 import { RISK_LEVELS, type RiskLevel } from "@/lib/risk-rules";
+import { CRITERIA_IDS } from "@/lib/frameworks/criteria-v1";
 
 /** Model and prompt version are saved on every row, so a change is traceable (spec 3.4). */
 export const MODEL = "claude-haiku-5-5";
-export const PROMPT_VERSION = "v1";
+export const PROMPT_VERSION = "v2"; // v2 (Dec 8): framework citations, spec §3.11
 
 // ---------------------------------------------------------------------------
 // [D4] Thin-input check: code stops before calling the AI (no cost) when the
@@ -33,14 +34,20 @@ export function thinInputCheck(purpose: string): string[] | null {
 // the model: anything else ("Moderate", 2 reasons, extra fields) is invalid.
 // ---------------------------------------------------------------------------
 const item = z.string().trim().min(1).max(200);
-const items3to5 = z.array(item).min(3).max(5);
+
+// [D8]/[D9] Each reason and control cites 1–2 IDs from the verified list; any other ID is invalid.
+const citedItem = z.strictObject({
+  text: item,
+  criteria: z.array(z.enum(CRITERIA_IDS)).min(1).max(2),
+});
+const cited3to5 = z.array(citedItem).min(3).max(5);
 
 export const aiOutputSchema = z.discriminatedUnion("status", [
   z.strictObject({
     status: z.literal("complete"),
     risk_level: z.enum(RISK_LEVELS),
-    reasons: items3to5,
-    controls: items3to5,
+    reasons: cited3to5,
+    controls: cited3to5,
     missing_info: z.array(z.string()).max(0).optional(), // tolerated only if empty
   }),
   z.strictObject({
@@ -51,6 +58,9 @@ export const aiOutputSchema = z.discriminatedUnion("status", [
 ]);
 
 export type AiOutput = z.infer<typeof aiOutputSchema>;
+
+/** [D10] Citations stored next to reasons/controls, same order. null = assessed before v2. */
+export type Citations = { reasons: string[][]; controls: string[][] };
 
 // ---------------------------------------------------------------------------
 // [D2] Inputs snapshot and "Out of date": any input sent to the AI changed.

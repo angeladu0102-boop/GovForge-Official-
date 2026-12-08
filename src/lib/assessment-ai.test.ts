@@ -51,8 +51,16 @@ function aiSays(risk_level: "Low" | "Medium" | "High") {
         input: {
           status: "complete",
           risk_level,
-          reasons: ["Reason one.", "Reason two.", "Reason three."],
-          controls: ["Control one.", "Control two.", "Control three."],
+          reasons: [
+            { text: "Reason one.", criteria: ["NIST-MAP"] },
+            { text: "Reason two.", criteria: ["NIST-MAP", "EU-AIA-TRANSPARENCY"] },
+            { text: "Reason three.", criteria: ["NIST-MAP"] },
+          ],
+          controls: [
+            { text: "Control one.", criteria: ["NIST-GOVERN"] },
+            { text: "Control two.", criteria: ["NIST-MANAGE"] },
+            { text: "Control three.", criteria: ["EU-AIA-AI-LITERACY"] },
+          ],
         },
       },
     ],
@@ -108,5 +116,26 @@ describe("AI slow or down ([D3])", () => {
     const r = await runAssessmentPipeline(snapshot(["Health data"]));
     expect(r.kind).toBe("unavailable");
     expect(calls).toBe(1);
+  });
+});
+
+describe("framework citations ([D8]–[D10], spec §3.11)", () => {
+  it("splits each item into plain text plus its cited IDs, in the same order", async () => {
+    aiReturns(aiSays("Medium"));
+    const r = await runAssessmentPipeline(snapshot(["Internal business information"]));
+    if (r.kind !== "complete") throw new Error(`expected complete, got ${r.kind}`);
+    expect(r.reasons).toEqual(["Reason one.", "Reason two.", "Reason three."]);
+    expect(r.citations.reasons).toEqual([["NIST-MAP"], ["NIST-MAP", "EU-AIA-TRANSPARENCY"], ["NIST-MAP"]]);
+    expect(r.citations.controls).toEqual([["NIST-GOVERN"], ["NIST-MANAGE"], ["EU-AIA-AI-LITERACY"]]);
+    expect(r.criteriaVersion).toBe("criteria-v1");
+  });
+
+  it("an ID not on the list is invalid: one retry, then 'unavailable' ([D9])", async () => {
+    const bad = aiSays("Medium");
+    bad.content[0].input.controls[0].criteria = ["GDPR-ART-32"];
+    aiReturns(bad);
+    const r = await runAssessmentPipeline(snapshot(["Internal business information"]));
+    expect(r.kind).toBe("unavailable");
+    expect(calls).toBe(2);
   });
 });
