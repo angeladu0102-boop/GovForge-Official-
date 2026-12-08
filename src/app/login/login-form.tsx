@@ -7,8 +7,8 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-5" noValidate>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium uppercase tracking-[0.14em] text-ink/60">Work email</span>
+      <label className="flex flex-col gap-2">
+        <span className="label">Work email</span>
         <input
           name="email"
           type="email"
@@ -18,8 +18,8 @@ export function LoginForm() {
           className="field"
         />
       </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium uppercase tracking-[0.14em] text-ink/60">Password</span>
+      <label className="flex flex-col gap-2">
+        <span className="label">Password</span>
         <input
           name="password"
           type="password"
@@ -30,12 +30,12 @@ export function LoginForm() {
       </label>
 
       {state.error && (
-        <p role="alert" className="border-l-2 border-risk-high bg-risk-high/8 px-3 py-2 text-sm text-risk-high">
+        <p role="alert" className="callout-error">
           {state.error}
         </p>
       )}
 
-      <button type="submit" disabled={pending} className="btn-primary mt-2">
+      <button type="submit" disabled={pending} aria-busy={pending} className="btn-primary mt-1 w-full">
         {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>

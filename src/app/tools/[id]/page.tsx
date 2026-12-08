@@ -13,13 +13,15 @@ import type { ToolInput } from "@/lib/tools";
 
 export default function ToolPage(props: PageProps<"/tools/[id]">) {
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen">
       <AppHeader />
-      <main className="mx-auto max-w-2xl px-6 py-14">
-        <Link href="/" className="font-mono text-xs uppercase tracking-[0.2em] text-moss">← Register</Link>
-        <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-sm bg-ink/5" />}>
-          <ToolDetail {...props} />
-        </Suspense>
+      <main className="page-main">
+        <div className="max-w-3xl">
+          <Link href="/" className="back-link"><span aria-hidden>←</span> Register</Link>
+          <Suspense fallback={<div className="skeleton mt-4 h-64" />}>
+            <ToolDetail {...props} />
+          </Suspense>
+        </div>
       </main>
     </div>
   );
@@ -45,16 +47,18 @@ async function ToolDetail({ params, searchParams }: PageProps<"/tools/[id]">) {
 
   return (
     <>
-      <h1 className="mt-3 font-display text-4xl text-ink">{tool.name}</h1>
-      <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-ink/60">
-        <div>Owner <span className="text-ink">{tool.ownerName}</span></div>
-        <div>Added <span className="text-ink"><LocalDate iso={tool.createdAt} /></span></div>
-        <div>Last updated <span className="text-ink"><LocalDate iso={tool.updatedAt} withTime /></span></div>
+      <h1 className="page-title mt-4 break-words">{tool.name}</h1>
+      <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        <div className="flex gap-1.5"><dt className="text-ink-3">Owner</dt><dd className="text-ink">{tool.ownerName}</dd></div>
+        <div className="flex gap-1.5"><dt className="text-ink-3">Added</dt><dd className="text-ink"><LocalDate iso={tool.createdAt} /></dd></div>
+        <div className="flex gap-1.5"><dt className="text-ink-3">Last updated</dt><dd className="text-ink"><LocalDate iso={tool.updatedAt} withTime /></dd></div>
       </dl>
-      {saved && <p className="mt-6 border-l-2 border-moss bg-moss/8 px-3 py-2 text-sm text-moss">Changes saved.</p>}
+      {saved && <p className="callout-success mt-6">Changes saved.</p>}
       <AssessmentPanel key={assessment?.id ?? "none"} toolId={tool.id} initial={assessment} outOfDate={outOfDate} />
-      <h2 id="edit" className="mt-12 scroll-mt-6 font-display text-2xl text-ink">Edit details</h2>
-      <div className="mt-6"><ToolForm mode="edit" initial={initial} toolId={tool.id} /></div>
+      <section aria-labelledby="edit" className="mt-12 border-t border-line pt-8">
+        <h2 id="edit" className="section-title scroll-mt-6">Edit details</h2>
+        <div className="mt-6"><ToolForm mode="edit" initial={initial} toolId={tool.id} /></div>
+      </section>
     </>
   );
 }
