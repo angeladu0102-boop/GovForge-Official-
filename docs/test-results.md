@@ -201,7 +201,7 @@ Note: the server stops itself at 55 s (two 25 s attempts, so about 50 s in pract
 | Check | Result |
 |---|---|
 | Migration 005 run on dev | ⬜ |
-| Re-assess a tool: 1–2 tags per reason/control, each opens the official source in a new tab | ⬜ |
+| Re-assess a tool: 1–2 tags per reason/control, each opens the official source in a new tab **at the right article or section** | ⬜ |
 | "Not legal advice" note shown; "inputs used" shows `prompt v2 · criteria-v1` | ⬜ |
 | A pre-today assessment shows "No framework citations (assessed before v2)"; override still works | ⬜ |
 | Register, AI-down message unchanged | ⬜ |

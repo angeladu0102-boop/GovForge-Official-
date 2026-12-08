@@ -19,7 +19,7 @@ The first v2 eval run cited `EU-AIA-HIGH-RISK` on a marketing chatbot (E1) and C
 ## Open items settled by default (Dec 8)
 - **No "minimal risk" entry:** the Act has no article defining it, so there is nothing to cite. Low-risk tools typically cite Article 4 plus NIST.
 - **Annex III is not its own entry** (its title was not confirmed); it is mentioned inside the Article 6 entry.
-- **Links jump to the exact section** (EUR-Lex `#art_4`, `#art_5`, `#art_6`, `#art_50`; NIST `#ssec:govern`, `#ssec:map`, `#ssec:measure`, `#ssec:manage`). Each anchor was checked against the matching heading on the official page (Dec 8) and click-checked by Ang.
+- **Links jump to the exact section** (EUR-Lex `#art_4`, `#art_5`, `#art_6`, `#art_50`; NIST `#ssec:govern`, `#ssec:map`, `#ssec:measure`, `#ssec:manage`). Each anchor was checked against the matching heading on the official page (Dec 8); click-check by Ang pending (test-results §8).
 - **Source versions:** EU AI Act = Official Journal text (a consolidated version dated 27/07/2026 exists); NIST AI RMF = 1.0 (a revision is in progress). Moving to newer texts means a new `criteria-v2`; old assessments keep their v1 citations.
 
 ## Patterns borrowed
