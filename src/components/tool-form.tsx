@@ -85,33 +85,33 @@ export function ToolForm({ mode, initial, toolId }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-7">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <Field label="Tool name" required error={errors.name}>
-        <input className="field" value={values.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. ChatGPT Team" />
+        <input className="field" aria-invalid={!!errors.name || undefined} value={values.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. ChatGPT Team" />
       </Field>
 
-      <div className="grid gap-7 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <Field label="Vendor" error={errors.vendor}>
-          <input className="field" value={values.vendor} onChange={(e) => set("vendor", e.target.value)} placeholder="e.g. OpenAI" />
+          <input className="field" aria-invalid={!!errors.vendor || undefined} value={values.vendor} onChange={(e) => set("vendor", e.target.value)} placeholder="e.g. OpenAI" />
         </Field>
         <Field label="Team" error={errors.team}>
-          <input className="field" value={values.team} onChange={(e) => set("team", e.target.value)} placeholder="e.g. Marketing" />
+          <input className="field" aria-invalid={!!errors.team || undefined} value={values.team} onChange={(e) => set("team", e.target.value)} placeholder="e.g. Marketing" />
         </Field>
       </div>
 
       <Field label="Purpose" required error={errors.purpose} hint="What do people use it for? Don't paste client names or sensitive details.">
-        <textarea className="field min-h-24 resize-y" value={values.purpose} onChange={(e) => set("purpose", e.target.value)} />
+        <textarea className="field min-h-28 resize-y" aria-invalid={!!errors.purpose || undefined} value={values.purpose} onChange={(e) => set("purpose", e.target.value)} />
       </Field>
 
       <fieldset>
-        <legend className="text-xs font-medium uppercase tracking-[0.14em] text-ink/60">
+        <legend className="label">
           Data that goes into it <span className="text-risk-high">*</span>
         </legend>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {DATA_TYPES.map((type) => {
             const on = values.dataTypes.includes(type);
             return (
-              <label key={type} className={`chip ${on ? "chip-on" : ""}`}>
+              <label key={type} className={`chip ${on ? "chip-on" : ""} ${errors.dataTypes && !on ? "chip-invalid" : ""}`}>
                 <input type="checkbox" className="sr-only" checked={on} onChange={() => toggleDataType(type)} />
                 <span aria-hidden className="chip-box">{on ? "✓" : ""}</span>
                 {type}
@@ -119,24 +119,24 @@ export function ToolForm({ mode, initial, toolId }: Props) {
             );
           })}
         </div>
-        {errors.dataTypes && <p className="mt-2 text-sm text-risk-high">{errors.dataTypes}</p>}
+        {errors.dataTypes && <p className="field-error mt-2">{errors.dataTypes}</p>}
       </fieldset>
 
       {formError && (
-        <p role="alert" className="border-l-2 border-risk-high bg-risk-high/8 px-3 py-2 text-sm text-risk-high">
+        <p role="alert" className="callout-error">
           {formError}
           {duplicateId && (
-            <> · <Link href={`/tools/${duplicateId}`} className="underline underline-offset-2">Open it</Link></>
+            <> · <Link href={`/tools/${duplicateId}`} className="font-medium underline underline-offset-4">Open it</Link></>
           )}
         </p>
       )}
 
-      <div className="flex items-center gap-4">
-        <button type="submit" disabled={saving} className="btn-primary inline-flex items-center gap-2">
+      <div className="flex items-center gap-2 border-t border-line pt-6">
+        <button type="submit" disabled={saving} className="btn-primary">
           {saving && <span className="spinner" aria-hidden />}
           {saving ? "Saving…" : mode === "create" ? "Save tool" : "Save changes"}
         </button>
-        <Link href={mode === "create" ? "/" : `/tools/${toolId}`} className="text-sm text-ink/60 hover:text-ink">Cancel</Link>
+        <Link href={mode === "create" ? "/" : `/tools/${toolId}`} className="btn-ghost">Cancel</Link>
       </div>
     </form>
   );
@@ -146,13 +146,13 @@ function Field({ label, required, error, hint, children }: {
   label: string; required?: boolean; error?: string; hint?: string; children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium uppercase tracking-[0.14em] text-ink/60">
+    <label className="flex flex-col gap-2">
+      <span className="label">
         {label} {required && <span className="text-risk-high">*</span>}
       </span>
       {children}
-      {hint && !error && <span className="text-xs text-ink/50">{hint}</span>}
-      {error && <span className="text-sm text-risk-high">{error}</span>}
+      {hint && !error && <span className="hint">{hint}</span>}
+      {error && <span className="field-error">{error}</span>}
     </label>
   );
 }

@@ -1,78 +1,169 @@
 @import "tailwindcss";
 
-/* GovForge design tokens: an "audit ledger" palette — paper, ink, moss.
-   Risk colors are reserved for risk levels only. */
+/* ──────────────────────────────────────────────────────────────────────────
+   GovForge design system: "Quiet ledger"
+   Paper, ink and moss. Risk colors are reserved for risk levels only.
+   Every text color below passes WCAG 2.2 AA (4.5:1) on paper and surface;
+   line-strong passes the 3:1 non-text minimum for control borders.
+   Use these tokens and the component classes below; avoid one-off values.
+   ────────────────────────────────────────────────────────────────────────── */
 @theme {
-  --color-paper: #f3efe6;
-  --color-ink: #16201c;
+  /* Surfaces */
+  --color-paper: #f3efe6;        /* page canvas */
+  --color-surface: #fbf9f4;      /* raised: panels, inputs, table hover */
+  --color-line: #dcd6c9;         /* dividers, panel borders (decorative) */
+  --color-line-strong: #8a8b83;  /* control borders: 3.0:1 on paper */
+
+  /* Text */
+  --color-ink: #16201c;          /* primary text, 14.5:1 */
+  --color-ink-2: #474e49;        /* secondary text, 7.5:1 */
+  --color-ink-3: #5c625d;        /* muted: metadata, hints, 5.4:1 */
+
+  /* Accent */
   --color-moss: #2f5d4a;
-  --color-brass: #b07a2a; /* "AI draft" labels */
+  --color-moss-strong: #234838;  /* hover/pressed */
+  --color-brass: #b07a2a;        /* "AI draft" fills and borders */
+  --color-brass-ink: #7f5a1c;    /* "AI draft" text, 5.4:1 */
+
+  /* Risk (fills/borders) and their text shades */
   --color-risk-high: #a3352b;
   --color-risk-medium: #b0761f;
+  --color-risk-medium-ink: #8a5a14; /* amber text, 5.1:1 */
   --color-risk-low: #3d6b4f;
 
+  /* Type: IBM Plex is the system; Fraunces only for brand moments. */
   --font-display: var(--font-display), Georgia, serif;
   --font-sans: var(--font-sans), system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
+
+  /* Type scale (Tailwind xs 12 · sm 14 · base 16 · xl 20 are used as-is) */
+  --text-title: 1.75rem;          /* 28px page titles */
+  --text-title--line-height: 2.25rem;
+  --text-title--letter-spacing: -0.015em;
+  --text-display: 2.5rem;         /* 40px sign-in headline only */
+  --text-display--line-height: 1.1;
+  --tracking-label: 0.08em;       /* the one tracking value for uppercase labels */
+
+  /* Shape and motion */
+  --radius-sm: 2px;               /* badges, tags, chip boxes */
+  --radius-md: 4px;               /* buttons, inputs, chips, panels */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-base text-ink;
+    font-feature-settings: "kern", "liga";
+  }
+  ::selection { @apply bg-moss/20; }
+  /* One focus ring for every interactive element. */
+  :where(a, button, summary, [tabindex]):focus-visible {
+    @apply rounded-sm outline-2 outline-offset-2 outline-moss;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
 }
 
 @layer components {
-  .field {
-    @apply w-full border-0 border-b border-ink/25 bg-transparent px-0 py-2 text-ink outline-none transition-colors;
+  /* ── Layout ─────────────────────────────────────────────────────────── */
+  .container-page, .page-main { @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8; }
+  .page-main { @apply py-8 sm:py-12; }
+  .page-title { @apply text-title font-semibold text-ink; }
+  .section-title { @apply text-xl font-semibold text-ink; }
+  .back-link {
+    @apply inline-flex items-center gap-1 text-sm text-ink-3 transition-colors duration-150 hover:text-ink;
   }
-  .field:focus {
-    @apply border-moss;
-    box-shadow: 0 1px 0 0 var(--color-moss);
+
+  /* ── Text roles ─────────────────────────────────────────────────────── */
+  .label, .data-table th { @apply text-xs font-medium tracking-label text-ink-2 uppercase; }   /* form labels, small headings */
+  .meta { @apply font-mono text-xs text-ink-3; }                                /* dates, ids, model info */
+  .hint { @apply text-xs text-ink-3; }
+  .field-error { @apply text-sm text-risk-high; }
+  .text-link {
+    @apply text-moss underline decoration-moss/40 underline-offset-4 transition-colors duration-150 hover:text-moss-strong hover:decoration-moss-strong;
   }
-  .btn-primary {
-    @apply bg-ink px-5 py-3 text-sm font-medium tracking-wide text-paper transition-all duration-150;
+
+  /* ── Buttons: 40px default, 32px small ──────────────────────────────── */
+  .btn, .btn-primary, .btn-secondary, .btn-ghost {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap
+      transition-[background-color,border-color,color,transform] duration-150 ease-out select-none;
   }
-  .btn-primary:hover:not(:disabled) {
-    @apply bg-moss;
-  }
-  .btn-primary:active:not(:disabled) {
-    transform: translateY(1px);
-  }
-  .btn-primary:disabled {
-    @apply cursor-wait opacity-60;
-  }
+  .btn:active:not(:disabled), .btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled), .btn-ghost:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled, .btn-primary:disabled, .btn-secondary:disabled, .btn-ghost:disabled { @apply cursor-not-allowed opacity-55; }
+  :is(.btn, .btn-primary, .btn-secondary, .btn-ghost):is([aria-busy="true"], :has(.spinner)) { @apply cursor-wait opacity-80; }
+  .btn-sm { @apply h-8 px-3; }
+  .btn-primary { @apply border-ink bg-ink text-paper; }
+  .btn-primary:hover:not(:disabled) { @apply border-moss bg-moss; }
+  .btn-secondary { @apply border-line-strong bg-surface text-ink; }
+  .btn-secondary:hover:not(:disabled) { @apply border-ink; }
+  .btn-ghost { @apply border-transparent bg-transparent text-ink-2; }
+  .btn-ghost:hover:not(:disabled) { @apply bg-ink/5 text-ink; }
   /* "Try the demo" sits on the dark ink panel, so it flips to paper. */
-  .btn-demo {
-    @apply bg-paper text-ink;
-  }
-  .btn-demo:hover:not(:disabled) {
-    @apply bg-moss text-paper;
-  }
-  .btn-ghost {
-    @apply border border-ink/20 px-3 py-1.5 text-ink/80 transition-colors hover:border-ink hover:text-ink;
-  }
-  .ledger-lines {
-    background-image: repeating-linear-gradient(
-      to bottom,
-      currentColor 0,
-      currentColor 1px,
-      transparent 1px,
-      transparent 32px
-    );
-  }
-}
+  .btn-demo { @apply border-paper bg-paper text-ink; }
+  .btn-demo:hover:not(:disabled) { @apply border-moss bg-moss text-paper; }
 
-@layer components {
-  .chip {
-    @apply flex cursor-pointer items-center gap-2.5 border border-ink/15 px-3 py-2 text-sm text-ink/80 transition-colors select-none;
+  /* ── Form fields ────────────────────────────────────────────────────── */
+  .field {
+    @apply block h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-base text-ink outline-none
+      transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3/70 sm:text-sm;
   }
-  .chip:hover { @apply border-ink/40; }
+  textarea.field { @apply h-auto py-2.5 leading-relaxed; }
+  .field:hover { @apply border-ink-2; }
+  .field:focus { @apply border-moss; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-moss) 18%, transparent); }
+  .field[aria-invalid="true"] { @apply border-risk-high; }
+
+  /* Selectable chips (checkboxes and radios with a visible label) */
+  .chip {
+    @apply flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md border border-line bg-surface px-3 text-sm text-ink-2
+      transition-[background-color,border-color,color] duration-150 select-none;
+  }
+  .chip:hover { @apply border-line-strong text-ink; }
   .chip:has(input:focus-visible) { @apply outline-2 outline-offset-2 outline-moss; }
   .chip-on { @apply border-moss bg-moss/8 text-ink; }
+  .chip-on:hover { @apply border-moss; }
+  .chip-invalid { @apply border-risk-high; }
   .chip-box {
-    @apply flex h-4 w-4 items-center justify-center border border-ink/30 text-[10px] leading-none text-paper transition-colors;
+    @apply flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border border-line-strong bg-surface text-[10px] leading-none text-paper
+      transition-colors duration-150;
   }
   .chip-on .chip-box { @apply border-moss bg-moss; }
+
+  /* ── Containers ─────────────────────────────────────────────────────── */
+  .panel { @apply rounded-md border border-line bg-surface; }
+
+  /* Callouts: one shape, four meanings. */
+  .callout, .callout-success, .callout-error, .callout-warning, .callout-info { @apply rounded-sm border-l-2 px-3 py-2 text-sm; }
+  .callout-success { @apply border-moss bg-moss/10 text-moss-strong; }
+  .callout-error { @apply border-risk-high bg-risk-high/8 text-risk-high; }
+  .callout-warning { @apply border-risk-medium bg-risk-medium/10 text-ink; }
+  .callout-info { @apply border-line-strong bg-ink/[0.04] text-ink; }
+
+  /* Tags: small inline status markers (not risk levels; those use RiskBadge). */
+  .tag, .tag-neutral, .tag-warning, .tag-draft {
+    @apply inline-flex items-center gap-1 rounded-sm border px-1.5 py-px font-mono text-xs leading-5 whitespace-nowrap;
+  }
+  .tag-neutral { @apply border-line-strong/60 text-ink-2; }
+  .tag-warning { @apply border-risk-medium/50 bg-risk-medium/10 text-risk-medium-ink; }
+  .tag-draft { @apply border-brass/50 bg-brass/10 tracking-label text-brass-ink uppercase; }
+
+  /* ── Feedback ───────────────────────────────────────────────────────── */
+  .skeleton { @apply animate-pulse rounded-md bg-ink/5; }
   .spinner {
-    @apply inline-block h-3.5 w-3.5 rounded-full border-2 border-paper/30 border-t-paper;
+    @apply inline-block h-3.5 w-3.5 shrink-0 rounded-full border-2 border-current/30 border-t-current;
     animation: spin 0.7s linear infinite;
   }
-  .row-link { @apply transition-colors; }
-  .row-link:hover { @apply bg-ink/[0.03]; }
+
+  /* ── Table ──────────────────────────────────────────────────────────── */
+  .data-table { @apply w-full border-collapse text-left text-sm; }
+  .data-table th { @apply h-10 border-b border-line-strong/50 px-4 align-middle font-medium whitespace-nowrap first:pl-0 last:pr-0; }
+  .data-table td { @apply border-b border-line px-4 py-3.5 align-top first:pl-0 last:pr-0; }
+  .data-table tbody tr { @apply transition-colors duration-150 hover:bg-surface; }
+
+  /* Decorative ruled lines on the sign-in panel. */
+  .ledger-lines {
+    background-image: repeating-linear-gradient(to bottom, currentColor 0, currentColor 1px, transparent 1px, transparent 32px);
+  }
 }
+
 @keyframes spin { to { transform: rotate(360deg); } }

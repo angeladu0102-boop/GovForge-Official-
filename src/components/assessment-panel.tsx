@@ -79,16 +79,16 @@ export function AssessmentPanel({ toolId, initial, outOfDate: initialOutOfDate }
   }
 
   const assessButton = (label: string) => (
-    <button type="button" onClick={runAssessment} disabled={running} className="btn-primary inline-flex items-center gap-2">
+    <button type="button" onClick={runAssessment} disabled={running} aria-busy={running} className="btn-primary">
       {running && <span className="spinner" aria-hidden />}
       {running ? "Assessing…" : label}
     </button>
   );
 
   return (
-    <section aria-labelledby="assessment-heading" className="mt-8 border border-ink/15 bg-white/40 px-5 py-5">
+    <section aria-labelledby="assessment-heading" className="panel mt-8 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="assessment-heading" className="font-display text-2xl text-ink">Risk assessment</h2>
+        <h2 id="assessment-heading" className="section-title">Risk assessment</h2>
         {/* B7: the button stays visible (disabled) while running, so its spinner is seen. */}
         {assessment && assessButton("Re-assess")}
       </div>
@@ -96,34 +96,34 @@ export function AssessmentPanel({ toolId, initial, outOfDate: initialOutOfDate }
       {/* Always rendered, so screen readers announce the message when it appears. */}
       <div role="status" aria-live="polite">
         {notice && (
-          <p className="mt-4 border-l-2 border-moss bg-moss/8 px-3 py-2 text-sm font-medium text-moss">
+          <p className="callout-success mt-4 font-medium">
             Override saved — {notice.level}, by {notice.byName}, <LocalDate iso={notice.at} withTime />
           </p>
         )}
       </div>
 
       {running && (
-        <p className="mt-3 border-l-2 border-ink/30 bg-ink/[0.04] px-3 py-2 text-sm text-ink" role="status">
+        <p className="callout-info mt-4" role="status">
           Assessing… Usually under 30 seconds. Your tool is already saved.
         </p>
       )}
 
       {error && !running && (
-        <div role="alert" className="mt-4 border-l-2 border-risk-high bg-risk-high/8 px-3 py-2 text-sm text-risk-high">
+        <div role="alert" className="callout-error mt-4">
           {error}{" "}
-          <button type="button" onClick={runAssessment} className="font-medium underline underline-offset-2">Try again</button>
+          <button type="button" onClick={runAssessment} className="font-medium underline underline-offset-4">Try again</button>
         </div>
       )}
 
       {!assessment && (
         <div className="mt-4 flex flex-wrap items-center gap-4">
-          {!running && <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink/50">Not assessed</span>}
+          {!running && <span className="meta">Not assessed</span>}
           {assessButton("Assess")}
         </div>
       )}
 
       {assessment && outOfDate && (
-        <div className="mt-4 border-l-2 border-risk-medium bg-risk-medium/10 px-3 py-2 text-sm text-ink">
+        <div className="callout-warning mt-4">
           <strong>Out of date, re-assess.</strong> Inputs changed since this assessment.
         </div>
       )}
@@ -140,12 +140,12 @@ function InsufficientInfo({ assessment }: { assessment: Assessment }) {
   return (
     <div className="mt-4">
       <p className="font-medium text-ink">Not enough information to assess this tool.</p>
-      <p className="mt-1 text-sm text-ink/70">Add the following to the tool&apos;s details, save, then assess again:</p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
+      <p className="mt-1 text-sm text-ink-2">Add the following to the tool&apos;s details, save, then assess again:</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink marker:text-ink-3">
         {assessment.missingInfo.map((m) => <li key={m}>{m}</li>)}
       </ul>
-      <a href="#edit" className="mt-3 inline-block text-sm text-moss underline underline-offset-2">Edit details</a>
-      <p className="mt-3 font-mono text-xs text-ink/50">Checked <LocalDate iso={assessment.createdAt} withTime /></p>
+      <a href="#edit" className="text-link mt-3 inline-block text-sm">Edit details</a>
+      <p className="meta mt-3">Checked <LocalDate iso={assessment.createdAt} withTime /></p>
     </div>
   );
 }
@@ -159,24 +159,22 @@ function CompleteResult({ assessment: a, onOverridden, flash }: {
 
   return (
     <div className="mt-4">
-      <p className="inline-block border border-brass/40 bg-brass/10 px-2 py-0.5 font-mono text-xs uppercase tracking-[0.12em] text-brass">
-        AI draft, review before relying on it
-      </p>
+      <p className="tag-draft">AI draft, review before relying on it</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <RiskBadge level={shown} />
-        {a.override && <span className="text-sm text-ink/60">Reviewer override (AI/rules said {a.riskLevel})</span>}
+        {a.override && <span className="text-sm text-ink-3">Reviewer override (AI/rules said {a.riskLevel})</span>}
       </div>
 
       {floorRaised && (
-        <p className="mt-3 text-sm text-ink/80">
+        <p className="mt-3 text-sm text-ink-2">
           Raised to {a.floorLevel}: tool {lowerFirst(a.floorReason ?? "")} (GovForge minimum rule). The AI said {a.aiLevel}.
         </p>
       )}
 
       {a.override && (
         <div
-          className={`mt-4 border-l-2 border-moss px-3 py-2 text-sm text-ink transition-[background-color,box-shadow] duration-700 motion-reduce:transition-none ${
+          className={`mt-4 rounded-sm border-l-2 border-moss px-3 py-2 text-sm text-ink transition-[background-color,box-shadow] duration-700 motion-reduce:transition-none ${
             flash ? "bg-moss/20 ring-2 ring-moss/50" : "bg-moss/8 ring-0 ring-transparent"
           }`}
         >
@@ -185,41 +183,41 @@ function CompleteResult({ assessment: a, onOverridden, flash }: {
             <div>Reviewer level: <strong>{a.override.level}</strong></div>
           </div>
           <p className="mt-1">Reason: {a.override.reason}</p>
-          <p className="mt-1 font-mono text-xs text-ink/60">
+          <p className="meta mt-1">
             By {a.override.byName} · <LocalDate iso={a.override.at} withTime />
           </p>
         </div>
       )}
 
-      <h3 className="mt-6 text-xs font-medium uppercase tracking-[0.14em] text-ink/60">Why</h3>
+      <h3 className="label mt-6 border-t border-line pt-5">Why</h3>
       <CitedList items={a.reasons} citations={a.citations?.reasons} />
 
-      <h3 className="mt-5 text-xs font-medium uppercase tracking-[0.14em] text-ink/60">Recommended controls</h3>
+      <h3 className="label mt-6">Recommended controls</h3>
       <CitedList items={a.controls} citations={a.citations?.controls} />
 
-      <p className="mt-4 text-xs text-ink/60">
+      <p className="hint mt-5 leading-relaxed">
         {a.citations
           ? "Framework tags show relevant criteria from the EU AI Act and NIST AI RMF. Not legal advice; GovForge's Low/Medium/High is not a legal risk category."
           : "No framework citations (assessed before v2). Re-assess to add them."}
       </p>
 
-      <details className="mt-5 text-sm text-ink/70">
-        <summary className="cursor-pointer">
+      <details className="group mt-5 border-t border-line pt-4 text-sm text-ink-2">
+        <summary className="cursor-pointer select-none transition-colors duration-150 hover:text-ink">
           Assessed <LocalDate iso={a.createdAt} withTime /> by {a.createdByName} · inputs used
         </summary>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt className="text-ink/50">Name</dt><dd>{a.inputsSnapshot.name}</dd>
-          <dt className="text-ink/50">Vendor</dt><dd>{a.inputsSnapshot.vendor || "—"}</dd>
-          <dt className="text-ink/50">Purpose</dt><dd>{a.inputsSnapshot.purpose}</dd>
-          <dt className="text-ink/50">Data types</dt><dd>{a.inputsSnapshot.dataTypes.join(", ")}</dd>
-          <dt className="text-ink/50">Model</dt><dd className="font-mono text-xs">{a.model} · prompt {a.promptVersion}{a.criteriaVersion ? ` · ${a.criteriaVersion}` : ""}</dd>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+          <dt className="text-ink-3">Name</dt><dd className="text-ink">{a.inputsSnapshot.name}</dd>
+          <dt className="text-ink-3">Vendor</dt><dd className="text-ink">{a.inputsSnapshot.vendor || "—"}</dd>
+          <dt className="text-ink-3">Purpose</dt><dd className="text-ink">{a.inputsSnapshot.purpose}</dd>
+          <dt className="text-ink-3">Data types</dt><dd className="text-ink">{a.inputsSnapshot.dataTypes.join(", ")}</dd>
+          <dt className="text-ink-3">Model</dt><dd className="meta self-center text-ink">{a.model} · prompt {a.promptVersion}{a.criteriaVersion ? ` · ${a.criteriaVersion}` : ""}</dd>
         </dl>
       </details>
 
       {editing ? (
         <OverrideForm assessment={a} onDone={(updated) => { onOverridden(updated); setEditing(false); }} onCancel={() => setEditing(false)} />
       ) : (
-        <button type="button" onClick={() => setEditing(true)} className="mt-5 text-sm text-moss underline underline-offset-2">
+        <button type="button" onClick={() => setEditing(true)} className="btn-secondary btn-sm mt-5">
           {a.override ? "Change override" : "Override"}
         </button>
       )}
@@ -230,12 +228,12 @@ function CompleteResult({ assessment: a, onOverridden, flash }: {
 /** A list of reasons or controls, each with its framework tags (spec §3.11, [D8]). */
 function CitedList({ items, citations }: { items: string[]; citations?: string[][] }) {
   return (
-    <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-ink">
+    <ul className="mt-2 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-ink marker:text-ink-3">
       {items.map((text, i) => (
         <li key={`${i}-${text}`}>
           {text}
           {citations?.[i] && citations[i].length > 0 && (
-            <span className="mt-1 flex flex-wrap gap-1.5">
+            <span className="mt-1.5 flex flex-wrap gap-1.5">
               {citations[i].map((id) => <FrameworkTag key={id} id={id} />)}
             </span>
           )}
@@ -248,7 +246,7 @@ function CitedList({ items, citations }: { items: string[]; citations?: string[]
 /** One clickable tag that opens the criterion's official source in a new tab. */
 function FrameworkTag({ id }: { id: string }) {
   const c = findCriterion(id);
-  const style = "inline-block border border-ink/20 px-1.5 py-0.5 font-mono text-[11px] text-ink/70";
+  const style = "tag-neutral";
   if (!c) return <span className={style}>{id}</span>; // a future list version; never shown as a link we can't vouch for
   return (
     <a
@@ -256,7 +254,7 @@ function FrameworkTag({ id }: { id: string }) {
       target="_blank"
       rel="noopener noreferrer"
       title={`${c.locator} (opens the official source)`}
-      className={`${style} hover:border-moss hover:text-moss`}
+      className={`${style} transition-colors duration-150 hover:border-moss hover:text-moss`}
     >
       {c.label} ↗
     </a>
@@ -307,12 +305,12 @@ function OverrideForm({ assessment, onDone, onCancel }: {
   }
 
   return (
-    <form onSubmit={save} noValidate className="mt-5 flex flex-col gap-4 border-t border-ink/10 pt-5">
+    <form onSubmit={save} noValidate className="mt-5 flex flex-col gap-5 border-t border-line pt-5">
       <fieldset>
-        <legend className="text-xs font-medium uppercase tracking-[0.14em] text-ink/60">Reviewer&apos;s risk level</legend>
+        <legend className="label">Reviewer&apos;s risk level</legend>
         <div className="mt-2 flex gap-2" aria-describedby={levelError ? "override-level-error" : undefined}>
           {RISK_LEVELS.map((l) => (
-            <label key={l} className={`chip ${level === l ? "chip-on" : ""} ${levelError ? "border-risk-high" : ""}`}>
+            <label key={l} className={`chip ${level === l ? "chip-on" : ""} ${levelError ? "chip-invalid" : ""}`}>
               <input type="radio" name="level" className="sr-only" checked={level === l} onChange={() => { setLevel(l); setErrors((x) => ({ ...x, level: undefined })); }} />
               {l}
             </label>
@@ -320,31 +318,31 @@ function OverrideForm({ assessment, onDone, onCancel }: {
         </div>
         <div aria-live="polite">
           {levelError && (
-            <p id="override-level-error" className="mt-2 flex items-center gap-2 border-l-2 border-risk-high bg-risk-high/8 px-3 py-1.5 text-sm font-medium text-risk-high">
+            <p id="override-level-error" className="callout-error mt-2 flex items-center gap-2 font-medium">
               <span aria-hidden className="font-mono">!</span> {levelError}
             </p>
           )}
         </div>
       </fieldset>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium uppercase tracking-[0.14em] text-ink/60">Reason <span className="text-risk-high">*</span></span>
-        <textarea className="field min-h-20 resize-y" value={reason} onChange={(e) => { setReason(e.target.value); setErrors((x) => ({ ...x, reason: undefined })); }} />
-        {errors.reason ? <span className="text-sm text-risk-high">{errors.reason}</span> : <span className="text-xs text-ink/50">{reasonOk ? "Shown next to the AI\u2019s level." : `At least 10 characters (${10 - reasonLength} more). Shown next to the AI\u2019s level.`}</span>}
+      <label className="flex flex-col gap-2">
+        <span className="label">Reason <span className="text-risk-high">*</span></span>
+        <textarea className="field min-h-24 resize-y" aria-invalid={!!errors.reason || undefined} value={reason} onChange={(e) => { setReason(e.target.value); setErrors((x) => ({ ...x, reason: undefined })); }} />
+        {errors.reason ? <span className="field-error">{errors.reason}</span> : <span className="hint">{reasonOk ? "Shown next to the AI\u2019s level." : `At least 10 characters (${10 - reasonLength} more). Shown next to the AI\u2019s level.`}</span>}
       </label>
-      {errors.form && <p role="alert" className="text-sm text-risk-high">{errors.form}</p>}
-      <div className="flex items-center gap-4">
+      {errors.form && <p role="alert" className="callout-error">{errors.form}</p>}
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="submit"
           disabled={!canSave}
           aria-describedby={!canSave && !saving ? "override-save-hint" : undefined}
-          className={`btn-primary inline-flex items-center gap-2 ${saving ? "" : "disabled:cursor-not-allowed"}`}
+          className="btn-primary"
         >
           {saving && <span className="spinner" aria-hidden />}
           {saving ? "Saving…" : "Save override"}
         </button>
-        <button type="button" onClick={onCancel} className="text-sm text-ink/60 hover:text-ink">Cancel</button>
+        <button type="button" onClick={onCancel} className="btn-ghost">Cancel</button>
         {!canSave && !saving && (
-          <span id="override-save-hint" className="text-xs text-ink/50">Choose a level and a reason of 10+ characters to save.</span>
+          <span id="override-save-hint" className="hint sm:ml-2">Choose a level and a reason of 10+ characters to save.</span>
         )}
       </div>
     </form>
