@@ -437,16 +437,18 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 **What went wrong**
 - The dev Supabase project had paused after a week idle (free plan). Restored it before running the migrations; the release checklist already warns about this for prod.
-- The first "Try the demo" click on the preview showed "unavailable". It worked after finishing the dev setup; *(Ang: note which step was missing, for the prod checklist)*.
+- The first "Try the demo" click showed "unavailable": the anonymous sign-in settings weren't on yet. Prod also needed **new sign-ups** on, because Supabase counts an anonymous visitor as a new sign-up (Decision 012 amendment).
+- **Incident:** PR #12 was merged before the migrations ran in prod. Real users' registers went blank (the code asked for a column prod didn't have) until 004 and 004b ran, about 30 minutes. No data lost. Fixed forward; added a PR template with a required prod-migration checkbox ([operations.md → Incidents](operations.md#incidents)).
+- **Follow-up (PR #13):** the live URL now opens the sign-in page, with "Try the demo" on it, instead of a separate landing page. Returning demo visitors keep their sandbox for 24 hours.
 - Preview screenshots: this cloud workspace can't reach Google Fonts, so local preview builds used temporary local font copies (not committed).
 
 ---
 
 ## Dec 3, 2026 — Where to resume
-**State:** Stages 0–6 merged (PRs #1–#10). Workstream 1 (public demo) is on `feat/demo-sandbox`, in PR, **not merged**. Dev has migrations 004 and 004b, anonymous sign-ins and pg_cron. **Prod does not yet.**
+**State:** Workstream 1 (public demo) is live: PR #12 merged, prod has migrations 004 and 004b, anonymous sign-ins and sign-ups on. PR #13 (sign-in page as the front door) and this docs PR are open; merge both (no prod changes needed).
 
 **Next steps, in order:**
-1. Finish the manual checks on the preview: demo steps 2–6 and the 6 API checks as user B ([test results §6](test-results.md)).
-2. Prod release: in **govforge-prod**, turn on anonymous sign-ins and pg_cron, run 004 then 004b. Then merge the PR and click through the demo on https://govforge-app.vercel.app.
-3. Workstream 2: ground assessments in the EU AI Act and NIST AI RMF (ADR 013).
+1. Merge PR #13 and this docs PR, then run the live smoke test (operations.md, including the demo step).
+2. Workstream 2: ground assessments in the EU AI Act and NIST AI RMF (ADR 013). Plan first, wait for go.
+3. Workstream 3: design polish (audit, then 2–3 directions).
 4. Still open from Nov 26: README case study, B9, interviews (0 of 12), Stage 7.
