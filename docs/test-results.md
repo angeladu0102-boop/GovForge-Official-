@@ -11,7 +11,7 @@ Each section has a pass/fail result. The deploy gate at the end passes only if e
 | 4. Two-organization isolation | ✅ PASS (12/12 database, 6/6 API) |
 | 5. AI timeout (over 60 s) | ✅ PASS (after fixing bug B7) |
 | 7. Continuous integration (every PR) | ✅ PASS (83/83) |
-| 8. Workstream 2: framework citations (Dec 8) | 🟡 Unit tests + eval PASS; Ang's click-through pending |
+| 8. Workstream 2: framework citations (Dec 8) | 🟡 Unit tests, eval, click-through PASS; prod migration before merge |
 
 ---
 
@@ -197,12 +197,12 @@ Note: the server stops itself at 55 s (two 25 s attempts, so about 50 s in pract
 
 **What the eval caught (D11):** the first v2 run passed every check, but E1 and E4 cited `EU-AIA-HIGH-RISK` to say it *doesn't* apply. On a risk card that tag would read as a warning. Fix: the prompt now says to cite a criterion only when it applies, and the eval checks E1/E4 don't cite it. After the fix, only E8 cites it (E5, physio scheduling, also stopped citing it).
 
-**Still to do before merge (Ang):**
+**Ang's checks (Dec 8):**
 | Check | Result |
 |---|---|
-| Migration 005 run on dev | ⬜ |
-| Re-assess a tool: 1–2 tags per reason/control, each opens the official source in a new tab **at the right article or section** | ⬜ |
-| "Not legal advice" note shown; "inputs used" shows `prompt v2 · criteria-v1` | ⬜ |
-| A pre-today assessment shows "No framework citations (assessed before v2)"; override still works | ⬜ |
-| Register, AI-down message unchanged | ⬜ |
+| Migration 005 run on dev | ✅ |
+| Re-assess a tool: 1–2 tags per reason/control, each opens the official source in a new tab **at the right article or section** | ✅ |
+| "Not legal advice" note shown; "inputs used" shows `prompt v2 · criteria-v1` | ✅ |
+| A pre-today assessment shows "No framework citations (assessed before v2)"; override still works | ✅ |
+| Register, AI-down message unchanged | ✅ |
 | Migration 005 run on prod **before** merging (lesson from the Dec 3 incident) | ⬜ |
