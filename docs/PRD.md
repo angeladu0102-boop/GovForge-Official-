@@ -25,7 +25,7 @@ Organizations adopting AI tools often don't know which tools their people use or
 - Automatic discovery of tools on the network.
 - Blocking or enforcing controls.
 - Legal advice.
-- Clause-by-clause mapping to specific laws.
+- Clause-by-clause mapping to specific laws. _(Dec 8 note: tagging reasons and controls with a small, verified list of relevant framework criteria (EU AI Act Articles 4, 5, 6, 50; NIST AI RMF core functions) is in scope as "relevant criteria", not a legal classification or compliance verdict. See Decision 013.)_
 
 ## Success metric
 A first-time user adds a tool and gets its assessment in under 10 minutes.
