@@ -54,5 +54,5 @@ export async function startDemo(): Promise<DemoState> {
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/"); // the home page shows sign-in and "Try the demo"
+  redirect("/login"); // sign-in page, with "Try the demo"
 }
