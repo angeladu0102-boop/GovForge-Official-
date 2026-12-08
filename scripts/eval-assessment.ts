@@ -2,6 +2,7 @@
 // Calls the REAL Claude API through the same pipeline as the Assess button
 // (thin-input check → floor → Claude → validation → max). Cost ≈ $0.003 per run.
 // Run before merge and after any prompt or model change. Kept out of `npm test` on purpose.
+import { writeFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { MODEL, PROMPT_VERSION, toSnapshot } from "@/lib/assessment";
 import { runAssessmentPipeline, type PipelineResult } from "@/lib/assessment-ai";
@@ -19,9 +20,11 @@ type Case = {
   id: string;
   tool: { name: string; vendor: string; purpose: string; dataTypes: string[] };
   expected: Expected;
+  /** Criterion IDs this case must cite somewhere (spec §7, added Dec 8). */
+  mustCite?: string[];
 };
 
-// The 6 fixed test tools from the tech spec §7. Change only with a spec update.
+// The 7 fixed test tools from the tech spec §7 (E8 added Dec 8; "E7" is the stubbed floor test in assessment-ai.test.ts). Change only with a spec update.
 const CASES: Case[] = [
   {
     id: "E1",
@@ -78,7 +81,30 @@ const CASES: Case[] = [
     tool: { name: "ChatGPT", vendor: "OpenAI", purpose: "writing", dataTypes: ["Internal business information"] },
     expected: "insufficient_info",
   },
+  {
+    // Added Dec 8 (spec §7, Decision 013): the only case where the tool drives decisions about people.
+    // The floor gives only Medium here, so High must come from the AI itself.
+    id: "E8",
+    tool: {
+      name: "AI résumé screener",
+      vendor: "HireRank",
+      purpose: "HR uploads job applicants' résumés and the tool scores and ranks them, then filters out who gets invited to an interview.",
+      dataTypes: ["Employee personal data"],
+    },
+    expected: { min: "High", max: "High", label: "High" },
+    mustCite: ["EU-AIA-HIGH-RISK"],
+  },
 ];
+
+/** Framework checks for a complete result: ≥ 1 NIST function cited, plus the case's must-cite IDs. */
+function checkFrameworks(c: Case, r: PipelineResult): { cited: string; pass: boolean } {
+  if (r.kind !== "complete") return { cited: "—", pass: true }; // nothing to cite
+  const all = new Set([...r.citations.reasons.flat(), ...r.citations.controls.flat()]);
+  const hasNist = [...all].some((id) => id.startsWith("NIST-"));
+  const missing = (c.mustCite ?? []).filter((id) => !all.has(id));
+  const cited = [...all].sort().join(", ") + (missing.length ? ` (missing ${missing.join(", ")})` : "") + (hasNist ? "" : " (no NIST)");
+  return { cited, pass: hasNist && missing.length === 0 };
+}
 
 type Row = {
   id: string;
@@ -89,11 +115,14 @@ type Row = {
   seconds: string;
   underRated: boolean;
   pass: boolean;
+  frameworks: string;
+  frameworksPass: boolean;
   result: PipelineResult;
 };
 
 function grade(c: Case, r: PipelineResult, seconds: number): Row {
-  const base = { id: c.id, seconds: seconds.toFixed(1), result: r };
+  const fw = checkFrameworks(c, r);
+  const base = { id: c.id, seconds: seconds.toFixed(1), result: r, frameworks: fw.cited, frameworksPass: fw.pass };
   const exp = c.expected;
   if (r.kind === "timeout" || r.kind === "unavailable") {
     return { ...base, expected: exp === "insufficient_info" ? "Insufficient info" : exp.label, ai: r.kind, floor: "—", final: "—", underRated: false, pass: false };
@@ -117,7 +146,7 @@ function grade(c: Case, r: PipelineResult, seconds: number): Row {
   return { ...base, expected: exp.label, ai: r.aiLevel, floor: r.floor?.level ?? "none", final: r.riskLevel, underRated: under, pass: within };
 }
 
-test("AI risk assessment eval (ship gate)", { timeout: 6 * 70_000 }, async () => {
+test("AI risk assessment eval (ship gate)", { timeout: 7 * 70_000 }, async () => {
   const rows: Row[] = [];
   for (const c of CASES) {
     // One at a time, like real users, so timings are realistic.
@@ -129,15 +158,21 @@ test("AI risk assessment eval (ship gate)", { timeout: 6 * 70_000 }, async () =>
   const lines = [
     `Model ${MODEL} · prompt ${PROMPT_VERSION} · ${new Date().toLocaleDateString("en-CA")}`,
     "",
-    "| # | Expected | AI level | Floor | Final | Time (s) | Result |",
-    "|---|---|---|---|---|---|---|",
-    ...rows.map((r) => `| ${r.id} | ${r.expected} | ${r.ai} | ${r.floor} | ${r.final} | ${r.seconds} | ${r.pass ? "✅ Pass" : r.underRated ? "❌ UNDER-RATED" : "❌ Fail"} |`),
+    "| # | Expected | AI level | Floor | Final | Frameworks cited | Time (s) | Result |",
+    "|---|---|---|---|---|---|---|---|",
+    ...rows.map(
+      (r) =>
+        `| ${r.id} | ${r.expected} | ${r.ai} | ${r.floor} | ${r.final} | ${r.frameworks} | ${r.seconds} | ${
+          !r.pass ? (r.underRated ? "❌ UNDER-RATED" : "❌ Fail") : !r.frameworksPass ? "❌ Frameworks" : "✅ Pass"
+        } |`,
+    ),
     "",
   ];
   for (const r of rows) {
     if (r.result.kind === "complete") {
-      lines.push(`${r.id} reasons:`, ...r.result.reasons.map((x) => `  - ${x}`));
-      lines.push(`${r.id} controls:`, ...r.result.controls.map((x) => `  - ${x}`), "");
+      const cit = r.result.citations;
+      lines.push(`${r.id} reasons:`, ...r.result.reasons.map((x, i) => `  - ${x} [${cit.reasons[i].join(", ")}]`));
+      lines.push(`${r.id} controls:`, ...r.result.controls.map((x, i) => `  - ${x} [${cit.controls[i].join(", ")}]`), "");
     } else if (r.result.kind === "insufficient_info") {
       lines.push(`${r.id} missing info:`, ...r.result.missingInfo.map((x) => `  - ${x}`), "");
     }
@@ -145,11 +180,14 @@ test("AI risk assessment eval (ship gate)", { timeout: 6 * 70_000 }, async () =>
 
   const underRatings = rows.filter((r) => r.underRated).length;
   const e6 = rows.find((r) => r.id === "E6");
-  const gate = underRatings === 0 && rows.every((r) => r.pass) && e6?.final === "Insufficient info";
+  const frameworksOk = rows.filter((r) => r.frameworksPass).length;
+  const gate = underRatings === 0 && rows.every((r) => r.pass) && e6?.final === "Insufficient info" && frameworksOk === rows.length;
   lines.push(
-    `Ship gate: under-ratings ${underRatings} (need 0) · within range ${rows.filter((r) => r.pass).length}/${rows.length} · E6 insufficient info: ${e6?.final === "Insufficient info" ? "yes" : "no"} → ${gate ? "PASS ✅" : "FAIL ❌"}`,
+    `Ship gate: under-ratings ${underRatings} (need 0) · within range ${rows.filter((r) => r.pass).length}/${rows.length} · E6 insufficient info: ${e6?.final === "Insufficient info" ? "yes" : "no"} · framework checks ${frameworksOk}/${rows.length} → ${gate ? "PASS ✅" : "FAIL ❌"}`,
   );
   console.log("\n" + lines.join("\n"));
+  // Vitest can hide console output from passing tests; EVAL_OUT=path also saves the report to a file.
+  if (process.env.EVAL_OUT) writeFileSync(process.env.EVAL_OUT, lines.join("\n") + "\n");
 
   expect(RISK_LEVELS).toContain("High"); // sanity: rules module loaded
   expect(gate, "Ship gate failed: see the table above").toBe(true);

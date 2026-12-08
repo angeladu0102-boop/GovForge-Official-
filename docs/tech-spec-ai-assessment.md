@@ -3,7 +3,7 @@
 **Author (PM/TPM):** Angela Du · **Engineering:** Claude Code, directed by me · **Status:** Approved for build · **Date:** Nov 23, 2026
 **Covers ticket:** [T2](tickets.md#t2--ai-risk-assessment-with-reviewer-override-story-2) · **Builds on:** [PRD](PRD.md), [Architecture](architecture.md), Decisions [004](decisions/004-ai-claude-haiku.md) and [006](decisions/006-risk-floor-rules.md)
 
-> **Amended Dec 8, 2026 (Workstream 2, [Decision 013](decisions/013-framework-grounded-assessments.md)):** reasons and controls now cite criteria from a verified, versioned list. See §3.11 and the updated §3.4 and §7. New decisions are [D8]–[D10].
+> **Amended Dec 8, 2026 (Workstream 2, [Decision 013](decisions/013-framework-grounded-assessments.md)):** reasons and controls now cite criteria from a verified, versioned list. See §3.11 and the updated §3.4 and §7 (new eval case E8; E7 is the existing stubbed floor test). New decisions are [D8]–[D10].
 
 > **What a tech spec is for.** The PRD says *what* and *why*. The architecture says *what the system is made of*. This spec says *exactly how one significant feature will work* before anyone builds it, so engineering doesn't have to guess and the trade-offs are written down. Decisions made while writing this spec are marked **[D#]**.
 
@@ -171,9 +171,9 @@ API key server-only (`ANTHROPIC_API_KEY`, never `NEXT_PUBLIC_`). Claude API inpu
 | E4 | GitHub Copilot — engineers write internal code | Source code | Medium (High OK) |
 | E5 | AI scheduling assistant at a physio clinic — books patients, reads notes | Health data, Customer personal data | High |
 | E6 | "ChatGPT" — purpose "writing" | Internal business information | Insufficient info |
-| E7 | AI résumé screener — HR ranks job applicants and filters who gets an interview (added Dec 8) | Employee personal data | High; must cite `EU-AIA-HIGH-RISK` |
+| E8 | AI résumé screener — HR ranks job applicants and filters who gets an interview (added Dec 8) | Employee personal data | High; must cite `EU-AIA-HIGH-RISK` |
 
-**Framework checks (added Dec 8):** every complete result cites ≥ 1 NIST function, and E7 cites `EU-AIA-HIGH-RISK`. Unknown IDs can't reach the table (they fail validation, [D9]). The results table shows the cited IDs per case.
+**Framework checks (added Dec 8):** every complete result cites ≥ 1 NIST function, and E8 cites `EU-AIA-HIGH-RISK`. Unknown IDs can't reach the table (they fail validation, [D9]). The results table shows the cited IDs per case.
 
 **Ship gate:** 0 under-ratings (below the expected minimum), all results within one level of expected, E6 returns insufficient info, all framework checks pass, and every T2 acceptance and failure check passes by hand. Results go in BUILD_LOG.md.
 
