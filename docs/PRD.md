@@ -38,7 +38,7 @@ A first-time user adds a tool and gets its assessment in under 10 minutes.
 ## V1 scope
 **Must**
 - Add, edit and view tools in the register.
-- AI assessment: risk level, 3–5 reasons, 3–5 recommended controls.
+- AI assessment: risk level, 3 reasons, 3 recommended controls, numbered and short (Decision 014; was 3–5 in v1).
 - "AI draft, review before relying on it" label plus reviewer override with a reason.
 - Saving works even when the AI is down.
 - One organization, sign-in required.
@@ -66,7 +66,7 @@ As an IT or operations lead, I want to add an AI tool my team uses to one shared
 
 ### 2. Get an AI risk assessment
 As the person approving AI tools, I want an AI-generated risk assessment for a tool, so I get a consistent first view of its risk without waiting days.
-- Given a saved tool, when I click Assess, then within 30 seconds I see Low/Medium/High, 3–5 reasons tied to what I entered, and 3–5 recommended controls.
+- Given a saved tool, when I click Assess, then within 30 seconds I see Low/Medium/High, 3 numbered reasons tied to what I entered, and 3 numbered recommended controls (Decision 014; was 3–5).
 - It's labeled "AI draft, review before relying on it" with the date and inputs used.
 - If I edit any input sent to the AI (name, vendor, purpose or data types) and save, the old assessment is marked "Out of date, re-assess". *(Widened from data types only by the tech spec on Nov 23, D2.)*
 - **Failure cases:** too little information returns "Not enough information" and what to add (no guessed level); double-click is ignored while running; over 60 seconds stops with "Try again"; AI down shows "Assessment unavailable, your tool is saved, try again"; a reviewer can override the risk level with a reason, and the override is shown.

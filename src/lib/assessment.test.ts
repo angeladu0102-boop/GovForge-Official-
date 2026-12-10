@@ -19,6 +19,14 @@ describe("aiOutputSchema rejects anything but a valid result", () => {
     }
   });
 
+  it("[D14] keeps only the first 3 reasons and controls when the model sends 4 or 5", () => {
+    const five = [...three, cite("four"), cite("five", ["NIST-GOVERN"])];
+    const parsed = aiOutputSchema.parse({ ...valid, reasons: five, controls: five.slice(0, 4) });
+    if (parsed.status !== "complete") throw new Error("expected complete");
+    expect(parsed.reasons).toEqual(three);
+    expect(parsed.controls).toEqual(three);
+  });
+
   it("accepts a valid insufficient_info result", () => {
     expect(aiOutputSchema.safeParse({ status: "insufficient_info", missing_info: ["Who uses it"] }).success).toBe(true);
   });

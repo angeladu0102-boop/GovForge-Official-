@@ -60,8 +60,8 @@ flowchart LR
 | org_id | uuid | → organizations.id |
 | status | text | `complete` or `insufficient_info` |
 | risk_level | text | `Low` / `Medium` / `High`; empty if insufficient info |
-| reasons | jsonb | 3–5 strings |
-| controls | jsonb | 3–5 strings |
+| reasons | jsonb | 3 strings (3–5 before prompt v3, Decision 014) |
+| controls | jsonb | 3 strings (3–5 before prompt v3, Decision 014) |
 | missing_info | jsonb | What to add, when status is `insufficient_info` |
 | inputs_snapshot | jsonb | Exact tool details sent to the AI ("inputs used") |
 | model | text | e.g. `claude-haiku-5-5`, for traceability |

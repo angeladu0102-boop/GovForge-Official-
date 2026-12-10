@@ -10,7 +10,7 @@
 ---
 
 ## 1. Context and goal
-IT and ops leads need a consistent first view of an AI tool's risk in minutes, not days (PRD goal 2). T1 lets them record tools. T2 adds a one-click **AI risk assessment**: a risk level, 3–5 reasons and 3–5 recommended controls, clearly labeled as a draft a human can override.
+IT and ops leads need a consistent first view of an AI tool's risk in minutes, not days (PRD goal 2). T1 lets them record tools. T2 adds a one-click **AI risk assessment**: a risk level, 3 reasons and 3 recommended controls (3–5 before prompt v3, Decision 014), clearly labeled as a draft a human can override.
 
 The feature tests the PRD's riskiest hypothesis (**H3**: people would use a structured AI risk assessment). It also carries the PRD's top risk: **the AI rates a risky tool Low and people trust it.** Most design choices below exist to contain that risk.
 
@@ -81,8 +81,8 @@ If the floor raised the level, the UI says so: *"Raised to High: tool handles He
 {
   "status": "complete | insufficient_info",
   "risk_level": "Low | Medium | High",        // required when complete
-  "reasons":  [{ "text": "≤ 200 chars", "criteria": ["1–2 IDs from the list"] }], // 3–5, required when complete
-  "controls": [{ "text": "≤ 200 chars", "criteria": ["1–2 IDs from the list"] }], // 3–5, required when complete
+  "reasons":  [{ "text": "≤ 200 chars", "criteria": ["1–2 IDs from the list"] }], // exactly 3 asked (v3); 4–5 kept as first 3, Decision 014
+  "controls": [{ "text": "≤ 200 chars", "criteria": ["1–2 IDs from the list"] }], // exactly 3 asked (v3); 4–5 kept as first 3, Decision 014
   "missing_info": ["what to add"]              // required when insufficient_info
 }
 ```
