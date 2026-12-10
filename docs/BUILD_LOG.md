@@ -455,6 +455,12 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 **Follow-up (Decision 015):** older results now show in the new format when read, so nobody has to re-assess to see 3 numbered, tagged items. Saved records stay as they were; demo samples read from one shared copy that a test checks against migration 006. Added Decision 016 (the Dec 3 release rule) and a decision index for readers new to the repo.
 
+**Follow-up (Decision 017):** I raised the bar: every result must show tags too, not just the new layout. Since tags can only honestly come from an AI run, added a one-time script (`npm run reassess`) that re-assesses each tool whose newest result is untagged. It is a dry run by default, showing the list and the cost; writing needs the target database's project ref typed in. Results with a reviewer override are skipped and listed. Old results stay in the history.
+
+**TPM concepts**
+- Revisit a decision openly: Decision 015 rejected background re-assessment for three reasons, and Decision 017 answers each one instead of quietly reversing it.
+- Make a risky one-off operation safe by default: dry run first, explicit target, skip what needs a person.
+
 **What went wrong**
 - After PR #20 and #21, older results still needed a re-assess to look current. That broke the "consistent from the first screen" goal; fixed by reshaping on read instead of rewriting records.
 - The AI eval needs the API key, so it runs before merge.

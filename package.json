@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "eval": "vitest run --config vitest.eval.config.mts",
+    "reassess": "vitest run --config vitest.reassess.config.mts --reporter=verbose",
     "check:orgs": "vitest run --config vitest.orgs.config.mts --reporter=verbose"
   },
   "dependencies": {
