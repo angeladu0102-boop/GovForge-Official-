@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { aiOutputSchema, thinInputCheck } from "@/lib/assessment";
+import { aiOutputSchema, thinInputCheck, wordCount } from "@/lib/assessment";
 import {
   DEMO_DAILY_ALL_VISITORS,
   DEMO_DAILY_PER_VISITOR,
@@ -32,12 +32,14 @@ describe("demo AI limit (Decision 012)", () => {
 type SeedTool = {
   name: string; vendor: string; team: string; purpose: string; data_types: string[];
   ai_level: RiskLevel; floor_level: RiskLevel | null; floor_reason: string | null; risk_level: RiskLevel;
-  reasons: string[]; controls: string[];
+  reasons: CitedItem[]; controls: CitedItem[];
 };
-const sql = readFileSync(path.resolve(import.meta.dirname, "../../supabase/migrations/004_demo_sandbox.sql"), "utf8");
+type CitedItem = { text: string; criteria: string[] };
+// Migration 006 replaced the sample data from 004 (Decision 014): 3 cited items each.
+const sql = readFileSync(path.resolve(import.meta.dirname, "../../supabase/migrations/006_demo_samples_cited.sql"), "utf8");
 const seed: SeedTool[] = JSON.parse(sql.match(/\$seed\$ select '([\s\S]*?)'::jsonb \$seed\$/)![1]);
 
-describe("demo sample tools (migration 004)", () => {
+describe("demo sample tools (migration 006)", () => {
   it("has the 5 planned tools with Low, Medium and High examples", () => {
     expect(seed.map((t) => t.name)).toEqual(["Canva AI", "Microsoft 365 Copilot", "GitHub Copilot", "Otter.ai", "ChatGPT"]);
     expect(new Set(seed.map((t) => t.risk_level))).toEqual(new Set(["Low", "Medium", "High"]));
@@ -46,10 +48,12 @@ describe("demo sample tools (migration 004)", () => {
   it.each(seed.map((t) => [t.name, t] as const))("%s is a valid tool and a valid assessment", (_name, t) => {
     expect(toolInputSchema.safeParse({ name: t.name, vendor: t.vendor, purpose: t.purpose, team: t.team, dataTypes: t.data_types }).success).toBe(true);
     expect(thinInputCheck(t.purpose)).toBeNull(); // detailed enough that a real assessment would run
-    // Samples are pre-v2 rows (no citations yet; Decision 013 D7 follow-up), so check the stored text rules:
-    // a valid level and 3–5 items of 1–200 characters each.
-    const cite = (items: string[]) => items.map((text) => ({ text, criteria: ["NIST-MAP"] }));
-    expect(aiOutputSchema.safeParse({ status: "complete", risk_level: t.ai_level, reasons: cite(t.reasons), controls: cite(t.controls) }).success).toBe(true);
+    // Same rules as a live AI answer (prompt v3): valid level, listed criteria IDs, exactly 3 short items each.
+    expect(aiOutputSchema.safeParse({ status: "complete", risk_level: t.ai_level, reasons: t.reasons, controls: t.controls }).success).toBe(true);
+    expect([t.reasons.length, t.controls.length]).toEqual([3, 3]);
+    for (const item of [...t.reasons, ...t.controls]) expect(wordCount(item.text)).toBeLessThanOrEqual(15);
+    // Decision 014: every sample has a staff-training control tagged AI literacy.
+    expect(t.controls.some((c) => c.criteria.includes("EU-AIA-AI-LITERACY"))).toBe(true);
     expect([...t.data_types].sort()).toEqual(t.data_types); // matches toSnapshot, so never "Out of date"
   });
 

@@ -451,6 +451,8 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 - Design for how the output is used (read aloud in a review), not only for completeness.
 - Be strict about what matters (citations, risk level) and forgiving about what doesn't (a 4th item).
 
+**Follow-up (same day, migration 006):** the 5 demo sample tools now match: 3 short items each, every item tagged with EU AI Act or NIST AI RMF criteria, and a training control tagged AI literacy. Open sandboxes are updated in place. Tested the migration on a local Postgres (new sandbox, existing sandbox, re-run).
+
 **What went wrong**
 - Nothing yet. The AI eval needs the API key, so it runs before merge.
 
