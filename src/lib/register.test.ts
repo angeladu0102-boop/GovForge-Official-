@@ -8,7 +8,7 @@ import type { Tool } from "@/lib/tools";
 function tool(id: string, name: string, purpose = "Used by the team for drafting"): Tool {
   return {
     id, name, vendor: null, purpose, team: null, dataTypes: ["Internal business information"],
-    ownerName: "Ang", createdAt: "2026-11-20T00:00:00Z", updatedAt: "2026-11-20T00:00:00Z",
+    status: "approved", need: null, ownerName: "Ang", createdAt: "2026-11-20T00:00:00Z", updatedAt: "2026-11-20T00:00:00Z",
   };
 }
 

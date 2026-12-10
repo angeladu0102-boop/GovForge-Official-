@@ -6,13 +6,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
-import { DATA_TYPES, toFieldErrors, toolInputSchema, type FieldErrors, type ToolInput } from "@/lib/tools";
+import { DATA_TYPES, STATUS_LABELS, TOOL_STATUSES, toFieldErrors, toolInputSchema, type FieldErrors, type ToolInput } from "@/lib/tools";
 
 type Props =
   | { mode: "create"; initial?: undefined; toolId?: undefined }
   | { mode: "edit"; initial: ToolInput; toolId: string };
 
-const EMPTY: ToolInput = { name: "", vendor: "", purpose: "", team: "", dataTypes: [] };
+const EMPTY: ToolInput = { name: "", vendor: "", purpose: "", team: "", dataTypes: [], status: "approved", need: "" };
+
+// Decision 018: a plain-language hint for each status, shown under the choice.
+const STATUS_HINTS: Record<(typeof TOOL_STATUSES)[number], string> = {
+  approved: "Reviewed and allowed for this purpose.",
+  in_use_unapproved: "People already use it, but nobody has approved it yet. Logging it here is not a penalty.",
+  requested: "Someone has asked to use it. Not in use yet.",
+};
 
 export function ToolForm({ mode, initial, toolId }: Props) {
   const router = useRouter();
@@ -121,6 +128,27 @@ export function ToolForm({ mode, initial, toolId }: Props) {
         </div>
         {errors.dataTypes && <p className="field-error mt-2">{errors.dataTypes}</p>}
       </fieldset>
+
+      <fieldset>
+        <legend className="label">Status</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          {TOOL_STATUSES.map((status) => {
+            const on = values.status === status;
+            return (
+              <label key={status} className={`chip ${on ? "chip-on" : ""}`}>
+                <input type="radio" name="status" className="sr-only" checked={on} onChange={() => set("status", status)} />
+                <span aria-hidden className="chip-box rounded-full">{on ? "●" : ""}</span>
+                {STATUS_LABELS[status]}
+              </label>
+            );
+          })}
+        </div>
+        <p className="hint mt-2">{STATUS_HINTS[values.status]}</p>
+      </fieldset>
+
+      <Field label="Need it meets" error={errors.need} hint="In the words of the people who use it, e.g. &quot;take call notes without typing&quot;.">
+        <input className="field" aria-invalid={!!errors.need || undefined} value={values.need} onChange={(e) => set("need", e.target.value)} />
+      </Field>
 
       {formError && (
         <p role="alert" className="callout-error">

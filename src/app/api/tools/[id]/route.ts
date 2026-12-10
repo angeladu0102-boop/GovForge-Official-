@@ -63,6 +63,8 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/tools/
       purpose: input.purpose,
       team: input.team || null,
       data_types: input.dataTypes,
+      status: input.status,
+      need: input.need || null,
       updated_at: now,
       ...(sameDataTypes ? {} : { data_types_changed_at: now }),
     })

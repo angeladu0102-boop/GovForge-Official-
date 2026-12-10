@@ -27,6 +27,15 @@ Organizations adopting AI tools often don't know which tools their people use or
 - Legal advice.
 - Clause-by-clause mapping to specific laws. _(Dec 8 note: tagging reasons and controls with a small, verified list of relevant framework criteria (EU AI Act Articles 4, 5, 6, 50; NIST AI RMF core functions) is in scope as "relevant criteria", not a legal classification or compliance verdict. See Decision 013.)_
 
+## Evidence (added Dec 10, 2026)
+Research grounding for the problem and for each feature. Read from abstracts; papers where only the title was available are not cited. Interviews remain the main test of H1 to H3.
+- **Problem framing:** Papagiannidis, Mikalef & Conboy (2025, *JSIS*) define responsible AI governance as structural, relational and procedural practices, and note that principles and laws don't say how to operationalize them. GovForge is the operational layer for an SME: register (structural), owner and reviewer (relational), assessment and review cycle (procedural).
+- **Shadow AI (supports H1):** practitioner input from Prof. Michael Cahalane (Dec 10): over-restriction drives shadow AI. Kathuria et al. (2026, *ISR*): employee-led AI projects succeed more than top-down ones.
+- **End-user input:** Jung & Winter (2025, *JAIS*): organizations rely on vendor assessment materials; end users should be part of assessment.
+- **Human oversight:** Smith et al. (2026, *ISJ*): human discretion is one of six trust-building practices. Basu et al. (2026, *ISR*): people weigh AI advice asymmetrically by direction, so GovForge tracks override direction.
+- **Compliance behavior:** Wei, Zhang & Dong (2026, *ISR*): positive feedback raises AI-policy compliance, negative lowers it.
+- Feature-by-feature table: [README, "Why each feature exists"](../README.md#why-each-feature-exists); decisions: [Decision 018](decisions/018-research-grounded-governance-features.md).
+
 ## Success metric
 A first-time user adds a tool and gets its assessment in under 10 minutes.
 

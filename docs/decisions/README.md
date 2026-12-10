@@ -3,9 +3,10 @@
 Each record says what was decided, the options considered, the tradeoff, and what would change my mind. I'm the product owner on GovForge; an AI coding agent proposes options and builds, and I decide.
 
 ## Start here
-Five records that show how the product thinks:
+Six records that show how the product thinks:
 - **[006 Risk floor](006-risk-floor-rules.md):** the AI can raise a risk level but never lower it. Code sets a minimum from the data types, so the riskiest failure (AI rates a risky tool Low) can't happen.
 - **[013 Framework citations](013-framework-grounded-assessments.md):** the AI may cite only a hand-verified list of EU AI Act and NIST AI RMF criteria, so tags are traceable and never made up.
+- **[018 Research-grounded features](018-research-grounded-governance-features.md):** each new feature traced to a peer-reviewed IS finding and to the interview question it should answer.
 - **[012 Public demo](012-public-demo-access.md):** anyone can try it in a private sandbox, with per-visitor and global AI cost limits set in advance.
 - **[016 Migrations before code](016-migrations-before-code.md):** the release rule written after a real 30-minute production incident.
 - **[015 Current format on read](015-current-format-on-read.md) and [017 One-time re-assessment](017-one-time-reassessment.md):** a format change shown everywhere at once without rewriting the audit trail, then a decision revisited when the bar went up, with each earlier objection answered.
@@ -30,3 +31,4 @@ Five records that show how the product thinks:
 | [015](015-current-format-on-read.md) | Show old results in the current format | Older results show 3 of their items on screen |
 | [016](016-migrations-before-code.md) | Database changes reach prod before code | A manual checkbox instead of automation |
 | [017](017-one-time-reassessment.md) | Re-assess untagged results once, dry run first | A manual run, with cost and scope shown before anything is written |
+| [018](018-research-grounded-governance-features.md) | Shadow-AI status, review due and insights, grounded in IS research | No vendor data terms yet; insights calculated, not stored |
