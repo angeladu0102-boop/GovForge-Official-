@@ -12,6 +12,7 @@ import {
 } from "@/lib/demo";
 import { computeFloor, finalLevel, type RiskLevel } from "@/lib/risk-rules";
 import { toolInputSchema } from "@/lib/tools";
+import { DEMO_SAMPLES } from "@/lib/demo-samples";
 
 describe("demo AI limit (Decision 012)", () => {
   it("allows a visitor under both limits", () => {
@@ -62,5 +63,13 @@ describe("demo sample tools (migration 006)", () => {
     expect(t.floor_level).toBe(floor?.level ?? null);
     expect(t.floor_reason).toBe(floor?.reason ?? null);
     expect(t.risk_level).toBe(finalLevel(floor, t.ai_level));
+  });
+});
+
+describe("demo sample text in the app matches migration 006 (Decision 015)", () => {
+  it("has the same reasons, controls and tags for every sample", () => {
+    expect(DEMO_SAMPLES.map(({ name, reasons, controls }) => ({ name, reasons, controls }))).toEqual(
+      seed.map(({ name, reasons, controls }) => ({ name, reasons, controls })),
+    );
   });
 });

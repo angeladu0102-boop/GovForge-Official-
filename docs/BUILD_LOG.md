@@ -453,8 +453,11 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 **Follow-up (same day, migration 006):** the 5 demo sample tools now match: 3 short items each, every item tagged with EU AI Act or NIST AI RMF criteria, and a training control tagged AI literacy. Open sandboxes are updated in place. Tested the migration on a local Postgres (new sandbox, existing sandbox, re-run).
 
+**Follow-up (Decision 015):** older results now show in the new format when read, so nobody has to re-assess to see 3 numbered, tagged items. Saved records stay as they were; demo samples read from one shared copy that a test checks against migration 006. Added Decision 016 (the Dec 3 release rule) and a decision index for readers new to the repo.
+
 **What went wrong**
-- Nothing yet. The AI eval needs the API key, so it runs before merge.
+- After PR #20 and #21, older results still needed a re-assess to look current. That broke the "consistent from the first screen" goal; fixed by reshaping on read instead of rewriting records.
+- The AI eval needs the API key, so it runs before merge.
 
 ---
 
