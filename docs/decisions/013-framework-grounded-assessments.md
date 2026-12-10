@@ -1,6 +1,6 @@
 # Decision 013: Ground AI assessments in a verified, versioned list of framework criteria
 
-**Date:** Dec 8, 2026 · **Stage:** Post-v1, Workstream 2 · **Status:** Decided (build not started)
+**Date:** Dec 8, 2026 · **Stage:** Post-v1, Workstream 2 · **Status:** Decided · Built and released Dec 8, 2026
 
 ## Decision
 The AI may cite only criteria from a fixed, versioned list in the repo (`src/lib/frameworks/criteria-v1.ts`): 4 EU AI Act entries (Articles 4, 5, 6 and 50) and the 4 NIST AI RMF 1.0 core functions (Govern, Map, Measure, Manage). Each entry has an official source link and was verified by Ang against the source on Dec 8, 2026. Citations show on the risk card as clickable tags, are checked in code, and are covered by the eval. The rules floor, the "AI draft" label and the reviewer override are unchanged.

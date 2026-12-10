@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { RISK_LEVELS, type RiskLevel } from "@/lib/risk-rules";
 import { CRITERIA_IDS } from "@/lib/frameworks/criteria-v1";
+import { DEMO_SAMPLE_MODEL, findDemoSample } from "@/lib/demo-samples";
 
 /** Model and prompt version are saved on every row, so a change is traceable (spec 3.4). */
 export const MODEL = "claude-haiku-5-5";
@@ -188,7 +189,50 @@ function nameOf(join: NameJoin): string {
   return one?.display_name ?? "Unknown";
 }
 
+// ---------------------------------------------------------------------------
+// [D15] Every result reads in the current format, however old the saved row is.
+// The saved row is never changed; only what the app shows is normalized.
+// ---------------------------------------------------------------------------
+const TRAINING_CRITERION = "EU-AIA-AI-LITERACY";
+
+type Shown = { reasons: string[]; controls: string[]; citations: Citations | null; criteriaVersion: string | null };
+
+/** Index of the items to show: the first 3, but older 4–5 item results keep their staff-training control. */
+function pickIndexes(count: number, citations: string[][] | undefined, keepTraining: boolean): number[] {
+  const first = Array.from({ length: Math.min(count, ITEMS_SHOWN) }, (_, i) => i);
+  if (!keepTraining || count <= ITEMS_SHOWN || !citations) return first;
+  if (first.some((i) => citations[i]?.includes(TRAINING_CRITERION))) return first;
+  const training = citations.findIndex((ids, i) => i >= ITEMS_SHOWN && ids.includes(TRAINING_CRITERION));
+  return training === -1 ? first : [...first.slice(0, ITEMS_SHOWN - 1), training];
+}
+
+export function currentFormat(row: Pick<AssessmentRow, "model" | "reasons" | "controls" | "citations" | "criteria_version" | "inputs_snapshot">): Shown {
+  // Pre-written demo samples always show today's sample text and tags (Decision 015 D2).
+  const sample = row.model === DEMO_SAMPLE_MODEL ? findDemoSample(row.inputs_snapshot?.name ?? "") : undefined;
+  if (sample) {
+    return {
+      reasons: sample.reasons.map((r) => r.text),
+      controls: sample.controls.map((c) => c.text),
+      citations: { reasons: sample.reasons.map((r) => r.criteria), controls: sample.controls.map((c) => c.criteria) },
+      criteriaVersion: "criteria-v1",
+    };
+  }
+  const reasons = row.reasons ?? [];
+  const controls = row.controls ?? [];
+  const r = pickIndexes(reasons.length, row.citations?.reasons, false);
+  const c = pickIndexes(controls.length, row.citations?.controls, true);
+  return {
+    reasons: r.map((i) => reasons[i]),
+    controls: c.map((i) => controls[i]),
+    citations: row.citations
+      ? { reasons: r.map((i) => row.citations!.reasons[i] ?? []), controls: c.map((i) => row.citations!.controls[i] ?? []) }
+      : null,
+    criteriaVersion: row.criteria_version,
+  };
+}
+
 export function rowToAssessment(row: AssessmentRow): Assessment {
+  const shown = currentFormat(row);
   return {
     id: row.id,
     toolId: row.tool_id,
@@ -197,10 +241,10 @@ export function rowToAssessment(row: AssessmentRow): Assessment {
     floorLevel: row.floor_level,
     floorReason: row.floor_reason,
     riskLevel: row.risk_level,
-    reasons: row.reasons ?? [],
-    controls: row.controls ?? [],
-    citations: row.citations,
-    criteriaVersion: row.criteria_version,
+    reasons: shown.reasons,
+    controls: shown.controls,
+    citations: shown.citations,
+    criteriaVersion: shown.criteriaVersion,
     missingInfo: row.missing_info ?? [],
     inputsSnapshot: row.inputs_snapshot,
     model: row.model,

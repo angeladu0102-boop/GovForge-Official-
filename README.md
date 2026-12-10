@@ -41,7 +41,7 @@ Companies are adopting AI tools faster than they can review them. Most small and
 | AI | Claude API (Claude Haiku), structured JSON output validated with Zod |
 | Testing | Vitest unit tests on every pull request, an AI eval suite, and organization isolation checks |
 
-More detail: [Architecture](docs/architecture.md) · [Product spec (PRD)](docs/PRD.md) · [Tech spec: AI assessment](docs/tech-spec-ai-assessment.md) · [Decision log (13 decisions)](docs/decisions/) · [Test results](docs/test-results.md) · [Build log](docs/BUILD_LOG.md)
+More detail: [Architecture](docs/architecture.md) · [Product spec (PRD)](docs/PRD.md) · [Tech spec: AI assessment](docs/tech-spec-ai-assessment.md) · [Decision log (16 decisions)](docs/decisions/README.md) · [Test results](docs/test-results.md) · [Build log](docs/BUILD_LOG.md)
 
 ## How it was made
 

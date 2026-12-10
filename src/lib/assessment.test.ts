@@ -1,6 +1,6 @@
 // Unit tests for assessment rules: output validation, thin input ([D4]), out of date ([D2]), override input.
 import { describe, expect, it } from "vitest";
-import { aiOutputSchema, isOutOfDate, overrideInputSchema, thinInputCheck, toSnapshot } from "@/lib/assessment";
+import { aiOutputSchema, currentFormat, isOutOfDate, overrideInputSchema, thinInputCheck, toSnapshot } from "@/lib/assessment";
 import { CRITERIA } from "@/lib/frameworks/criteria-v1";
 
 const cite = (text: string, criteria: string[] = ["NIST-MAP"]) => ({ text, criteria });
@@ -127,5 +127,37 @@ describe("overrideInputSchema (spec 3.7)", () => {
   });
   it("rejects an invalid level", () => {
     expect(overrideInputSchema.safeParse({ level: "Critical", reason: "a perfectly good reason" }).success).toBe(false);
+  });
+});
+
+describe("[D15] currentFormat: every result reads in today's format", () => {
+  const snap = { name: "Gemini", vendor: "Google", purpose: "p", dataTypes: [] };
+  const ids = (n: number, training?: number) =>
+    Array.from({ length: n }, (_, i) => (i === training ? ["EU-AIA-AI-LITERACY"] : ["NIST-MANAGE"]));
+  const texts = (n: number) => Array.from({ length: n }, (_, i) => `item ${i + 1}`);
+
+  it("shows the first 3 of an older 5-item result, with matching tags", () => {
+    const out = currentFormat({ model: "claude-haiku-5-5", reasons: texts(5), controls: texts(4), citations: { reasons: ids(5), controls: ids(4) }, criteria_version: "criteria-v1", inputs_snapshot: snap });
+    expect(out.reasons).toEqual(["item 1", "item 2", "item 3"]);
+    expect(out.controls).toEqual(["item 1", "item 2", "item 3"]);
+    expect(out.citations?.reasons).toHaveLength(3);
+  });
+
+  it("keeps the staff-training control when it was 4th or 5th", () => {
+    const out = currentFormat({ model: "claude-haiku-5-5", reasons: texts(5), controls: texts(5), citations: { reasons: ids(5), controls: ids(5, 4) }, criteria_version: "criteria-v1", inputs_snapshot: snap });
+    expect(out.controls).toEqual(["item 1", "item 2", "item 5"]);
+    expect(out.citations?.controls[2]).toEqual(["EU-AIA-AI-LITERACY"]);
+  });
+
+  it("leaves a 3-item result exactly as saved", () => {
+    const row = { model: "claude-haiku-5-5", reasons: texts(3), controls: texts(3), citations: { reasons: ids(3), controls: ids(3, 1) }, criteria_version: "criteria-v1", inputs_snapshot: snap };
+    expect(currentFormat(row)).toEqual({ reasons: row.reasons, controls: row.controls, citations: row.citations, criteriaVersion: "criteria-v1" });
+  });
+
+  it("shows today's text and tags for a pre-written demo sample, even an old untagged row", () => {
+    const out = currentFormat({ model: "demo-sample", reasons: texts(3), controls: texts(3), citations: null, criteria_version: null, inputs_snapshot: { ...snap, name: "ChatGPT" } });
+    expect(out.citations?.controls[2]).toContain("EU-AIA-AI-LITERACY");
+    expect(out.criteriaVersion).toBe("criteria-v1");
+    expect(out.reasons[0]).toMatch(/personal accounts/);
   });
 });
