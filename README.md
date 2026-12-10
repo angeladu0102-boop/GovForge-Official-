@@ -30,7 +30,35 @@ Companies are adopting AI tools faster than they can review them. Most small and
 - **Human in the loop.** Every result is labeled as an AI draft. A reviewer can override the risk level, and the override needs a written reason that stays on record.
 - **Built to fail safely.** Saving a tool never depends on the AI. If the AI is slow or down, the tool is still saved and the user is told to try again. Thin input gets "Not enough information" instead of a guessed level.
 - **Private by design.** Each organization's data is isolated in the database with row-level security, and the Claude API is only ever called from the server.
+- **Shadow AI made visible.** Each tool is Approved, In use but not approved, or Requested, with the need it meets in the user's words.
+- **Review due.** High-risk tools come up for review after 90 days, Medium after 180, Low after a year.
+- **Register insights.** How many tools are in use without approval, whether reviewers raise or lower AI levels, and which teams need AI-literacy training first.
 - **Public demo sandbox.** Each visitor gets a private sandbox with 5 sample tools, capped live AI assessments, and automatic cleanup after 24 hours.
+
+## Why each feature exists
+
+Every feature traces back to a finding in information systems research or to a framework. Details and the interview questions each one should answer: [Decision 018](docs/decisions/018-research-grounded-governance-features.md).
+
+| Feature | Grounded in | Finding |
+|---|---|---|
+| Register of tools | Papagiannidis, Mikalef & Conboy (2025), *JSIS* | Responsible AI governance is structural, relational and procedural practices; an inventory is the structural base |
+| Shadow-AI status + need it meets | Jung & Winter (2025), *JAIS*; Kathuria et al. (2026), *ISR* | Organizations assess AI with vendor materials, but end users should be heard; employee-led AI projects outperform top-down ones |
+| Reviewer override with a reason | Smith et al. (2026), *ISJ* | Human discretion in decisions is one of six practices that make public-sector AI use trusted |
+| Override direction insight | Basu, Dennis, Garimella & Han (2026), *ISR* | Experts treat AI advice differently depending on its direction |
+| Review due by risk | Papagiannidis et al. (2025); NIST AI RMF Manage | Governance must continue through monitoring and evaluation |
+| Framework tags, AI-literacy training | EU AI Act Art. 4, 5, 6, 50; NIST AI RMF | Primary law and framework text, linked from each tag |
+| "Not a penalty" wording for shadow AI | Wei, Zhang & Dong (2026), *ISR* | Positive feedback raises AI-policy compliance; negative feedback lowers it |
+
+<details><summary>Full citations</summary>
+
+- Basu, S., Dennis, A. R., Garimella, A., & Han, W. (2026). Asymmetric algorithm aversion. *Information Systems Research*. https://doi.org/10.1287/isre.2023.0635
+- Jung, J. Y., & Winter, S. J. (2025). Policy for sociotechnical Gen AI assessment: Leveraging end users. *Journal of the Association for Information Systems, 26*(2). https://doi.org/10.17705/1jais.00934
+- Kathuria, A., Karhade, P. P., Malik, O., Baruri, V. K. P., & Konsynski, B. R. (2026). AI governance and the decentralization of technology production: An investigation of AI-based IPA bots. *Information Systems Research, 37*(3), 1873–1894. https://doi.org/10.1287/isre.2023.0588
+- Papagiannidis, E., Mikalef, P., & Conboy, K. (2025). Responsible artificial intelligence governance: A review and research framework. *Journal of Strategic Information Systems, 34*(2), 101885. https://doi.org/10.1016/j.jsis.2024.101885
+- Smith, N., Gillespie, N., Rinta-Kahila, T., Lockey, S., Pool, J., & Curtis, C. (2026). How to demonstrate trustworthy use of AI in public services: A case study. *Information Systems Journal, 36*(6), 823–846. https://doi.org/10.1111/isj.70025
+- Wei, S., Zhang, Y., & Dong, J. Q. (2026). Toward artificial intelligence compliance: Impacts and mechanisms of performance feedback. *Information Systems Research, 37*(2), 667–692. https://doi.org/10.1287/isre.2023.0580
+
+</details>
 
 ## How it's built
 
@@ -79,6 +107,8 @@ In your Supabase project, open **SQL Editor**, then paste and run each file in `
 4. `003_assessments.sql`
 5. `004_demo_sandbox.sql`
 6. `005_assessment_citations.sql`
+7. `006_demo_samples_cited.sql`
+8. `007_tool_status_and_need.sql`
 
 `004b_demo_purge_schedule.sql` is optional locally. It schedules the daily demo cleanup and needs the **pg_cron** extension turned on (Database → Extensions).
 

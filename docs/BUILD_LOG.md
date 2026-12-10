@@ -467,11 +467,36 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 ---
 
-## Dec 3, 2026 — Where to resume
-**State:** Workstream 1 (public demo) is live: PR #12 merged, prod has migrations 004 and 004b, anonymous sign-ins and sign-ups on. PR #13 (sign-in page as the front door) and this docs PR are open; merge both (no prod changes needed).
+## Dec 10, 2026 — Research-grounded features for expert interviews (Decision 018)
+**Why:** I emailed six IS professors whose papers back GovForge for 20-minute prototype walkthroughs. A register plus one assessment gives them little to react to, so each meeting now has a feature to test, and each feature cites the finding behind it.
+
+**What we did** (branch `feat/interview-prototype`)
+- Read the abstracts of Prof. Cahalane's priority papers; cited only what I could read (4 were title-only and are not cited). Two earlier assumptions didn't survive: Jung & Winter is about end users in assessment, not shadow AI, and Wei et al. is about feedback, not review dates. Features were re-mapped.
+- **Shadow-AI status + need it meets** (migration 007): Approved / In use, not approved / Requested.
+- **Review due:** High 90, Medium 180, Low 365 days; "Overdue" tag. Calculated, no column.
+- **Register insights:** shadow-AI count, overrides up vs down, training priority by team (EU AI Act Art. 4).
+- **Demo seed:** 2 unapproved tools, 1 request (Notion AI, not assessed so a visitor can assess it live), 1 override up and 1 down. Open sandboxes are updated in place.
+- README "Why each feature exists" table, PRD Evidence section, Decision 018.
+
+**Test results**
+- Unit tests 122/122 (16 new: status schema, review dates, insights, demo governance seed). Type check and lint clean.
+- Migration 007 on a local Postgres: an existing sandbox gets the examples; a new sandbox gets them; re-running changes nothing; a real organization is untouched; an invalid status is rejected.
+- AI eval not rerun: assessment inputs and prompt are unchanged.
+
+**TPM concepts**
+- Evidence-based roadmap: each feature traced to a finding and to the interview question that could change it.
+- Letting evidence overrule assumptions: two mappings changed after reading the sources.
+- Scope under constraint: vendor data terms deferred because no planned interview tests it and it would force an eval rerun.
+
+**What went wrong:** 4 of 10 priority papers had no readable abstract; they stay out of the citations until read.
+
+---
+
+## Dec 10, 2026 — Where to resume
+**State:** PR for `feat/interview-prototype` is open (Decision 018). Main has everything through PR #23.
 
 **Next steps, in order:**
-1. Merge PR #13 and this docs PR, then run the live smoke test (operations.md, including the demo step).
-2. Workstream 2: ground assessments in the EU AI Act and NIST AI RMF (ADR 013). Plan first, wait for go.
-3. Workstream 3: design polish (audit, then 2–3 directions).
-4. Still open from Nov 26: README case study, B9, interviews (0 of 12), Stage 7.
+1. Run `007_tool_status_and_need.sql` on dev, test in the demo, then on prod **before** merging (Decision 016).
+2. Merge the PR, then smoke test: Try the demo → insights show 2 unapproved, ↑1 / ↓1, training list.
+3. Professor walkthroughs: one feature per meeting (see Decision 018); log feedback in docs/interviews/.
+4. Later: vendor data terms (deployment, DPA, trains on data), B9, Stage 7.

@@ -13,6 +13,15 @@ export const DATA_TYPES = [
   "Source code",
 ] as const;
 
+// Decision 018: where a tool stands. "In use, not approved" is shadow AI: people already rely on it.
+export const TOOL_STATUSES = ["approved", "in_use_unapproved", "requested"] as const;
+export type ToolStatus = (typeof TOOL_STATUSES)[number];
+export const STATUS_LABELS: Record<ToolStatus, string> = {
+  approved: "Approved",
+  in_use_unapproved: "In use, not approved",
+  requested: "Requested",
+};
+
 export const toolInputSchema = z.object({
   name: z.string().trim().min(1, "Tool name is required").max(120, "Keep the name under 120 characters"),
   vendor: z.string().trim().max(120, "Keep the vendor under 120 characters").optional().default(""),
@@ -21,6 +30,9 @@ export const toolInputSchema = z.object({
   dataTypes: z
     .array(z.enum(DATA_TYPES))
     .min(1, "Choose at least one data type"),
+  status: z.enum(TOOL_STATUSES, "Choose a status").optional().default("approved"),
+  // In the words of the people who use it (Jung & Winter 2025: end users belong in the assessment).
+  need: z.string().trim().max(300, "Keep the need under 300 characters").optional().default(""),
 });
 
 export type ToolInput = z.infer<typeof toolInputSchema>;
@@ -52,6 +64,8 @@ export type Tool = {
   purpose: string;
   team: string | null;
   dataTypes: string[];
+  status: ToolStatus;
+  need: string | null;
   ownerName: string;
   createdAt: string;
   updatedAt: string;
@@ -64,13 +78,15 @@ type ToolRow = {
   purpose: string;
   team: string | null;
   data_types: string[];
+  status: ToolStatus;
+  need: string | null;
   created_at: string;
   updated_at: string;
   owner: { display_name: string } | { display_name: string }[] | null;
 };
 
 export const TOOL_COLUMNS =
-  "id, name, vendor, purpose, team, data_types, created_at, updated_at, owner:members!tools_owner_id_fkey(display_name)";
+  "id, name, vendor, purpose, team, data_types, status, need, created_at, updated_at, owner:members!tools_owner_id_fkey(display_name)";
 
 /** Database rows use snake_case; the app uses camelCase. Convert in one place. */
 export function rowToTool(row: ToolRow): Tool {
@@ -82,6 +98,8 @@ export function rowToTool(row: ToolRow): Tool {
     purpose: row.purpose,
     team: row.team,
     dataTypes: row.data_types,
+    status: row.status ?? "approved",
+    need: row.need,
     ownerName: owner?.display_name ?? "Unknown",
     createdAt: row.created_at,
     updatedAt: row.updated_at,

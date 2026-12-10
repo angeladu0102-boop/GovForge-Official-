@@ -59,6 +59,8 @@ export async function POST(request: Request) {
       purpose: input.purpose,
       team: input.team || null,
       data_types: input.dataTypes,
+      status: input.status,
+      need: input.need || null,
     })
     .select(TOOL_COLUMNS)
     .single();

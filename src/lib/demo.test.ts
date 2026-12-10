@@ -73,3 +73,47 @@ describe("demo sample text in the app matches migration 006 (Decision 015)", () 
     );
   });
 });
+
+// Migration 007 (Decision 018): governance examples, so the register insights are never empty in a demo.
+type Gov = {
+  statuses: { name: string; status: string; need: string }[];
+  requested: (Omit<SeedTool, "ai_level" | "floor_level" | "floor_reason" | "risk_level" | "reasons" | "controls"> & { status: string; need: string })[];
+  overrides: { name: string; level: RiskLevel; reason: string }[];
+};
+const sql007 = readFileSync(path.resolve(import.meta.dirname, "../../supabase/migrations/007_tool_status_and_need.sql"), "utf8");
+const gov: Gov = JSON.parse(sql007.match(/\$seed\$ select '([\s\S]*?)'::jsonb \$seed\$/)![1]);
+
+describe("demo governance examples (migration 007)", () => {
+  it("gives every sample tool a valid status and need", () => {
+    expect(gov.statuses.map((s) => s.name)).toEqual(seed.map((t) => t.name));
+    for (const s of gov.statuses) {
+      const t = seed.find((x) => x.name === s.name)!;
+      const input = { name: t.name, vendor: t.vendor, purpose: t.purpose, team: t.team, dataTypes: t.data_types, status: s.status, need: s.need };
+      expect(toolInputSchema.safeParse(input).success).toBe(true);
+    }
+  });
+
+  it("shows shadow AI: at least two tools in use without approval, in different teams", () => {
+    const unapproved = gov.statuses.filter((s) => s.status === "in_use_unapproved").map((s) => seed.find((t) => t.name === s.name)!.team);
+    expect(new Set(unapproved).size).toBeGreaterThanOrEqual(2);
+  });
+
+  it("adds a valid requested tool that is not one of the samples", () => {
+    for (const t of gov.requested) {
+      expect(seed.map((s) => s.name)).not.toContain(t.name);
+      expect(t.status).toBe("requested");
+      const input = { name: t.name, vendor: t.vendor, purpose: t.purpose, team: t.team, dataTypes: t.data_types, status: t.status, need: t.need };
+      expect(toolInputSchema.safeParse(input).success).toBe(true);
+      expect(thinInputCheck(t.purpose)).toBeNull(); // a visitor can assess it live
+    }
+  });
+
+  it("has reviewer overrides in both directions, with valid reasons", () => {
+    const dirs = gov.overrides.map((o) => {
+      const t = seed.find((s) => s.name === o.name)!;
+      expect(o.reason.trim().length).toBeGreaterThanOrEqual(10); // same rule as the database
+      return Math.sign(["Low", "Medium", "High"].indexOf(o.level) - ["Low", "Medium", "High"].indexOf(t.risk_level));
+    });
+    expect(new Set(dirs)).toEqual(new Set([1, -1]));
+  });
+});
