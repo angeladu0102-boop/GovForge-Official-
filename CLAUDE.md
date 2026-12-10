@@ -87,3 +87,7 @@ GIT SAFETY (added Nov 23, 2026, after the T2 process incident)
 - Never commit or push on `main`. Before every commit, run `git branch --show-current`; if it says `main`, stop and tell me.
 - All work reaches `main` only through a pull request that I merge.
 - If the branch changed unexpectedly mid-task (someone else ran git checkout), stop and tell me before doing anything else.
+---
+
+RECRUITER-FACING RECORD (added Dec 10, 2026)
+For every repo change, make the TPM thinking behind it visible where a recruiter browses: add or update a decision record in docs/decisions/ (options, tradeoff, why, what would change my mind), keep the decision index (docs/decisions/README.md) and its "Start here" picks current, and update README.md and BUILD_LOG.md when the change shows a TPM quality (tradeoffs under constraints, risk control, learning from incidents, metrics, user focus). Only record what was actually decided and done.
