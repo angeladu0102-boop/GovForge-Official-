@@ -444,6 +444,18 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 ---
 
+## Dec 10, 2026 — Demo prep: 3 numbered reasons and controls (Decision 014)
+**What we did:** cut each assessment to 3 short reasons and 3 short controls, numbered 1–3, so a reviewer can point to "control 2" on a screen share. Prompt v3 asks for 15 words per item, most important first, and a staff-training control when staff use the tool. If the model sends 4 or 5, code keeps the first 3 instead of failing.
+
+**TPM concepts**
+- Design for how the output is used (read aloud in a review), not only for completeness.
+- Be strict about what matters (citations, risk level) and forgiving about what doesn't (a 4th item).
+
+**What went wrong**
+- Nothing yet. The AI eval needs the API key, so it runs before merge.
+
+---
+
 ## Dec 3, 2026 — Where to resume
 **State:** Workstream 1 (public demo) is live: PR #12 merged, prod has migrations 004 and 004b, anonymous sign-ins and sign-ups on. PR #13 (sign-in page as the front door) and this docs PR are open; merge both (no prod changes needed).
 

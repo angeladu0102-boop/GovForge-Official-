@@ -6,7 +6,7 @@ import { CRITERIA_IDS } from "@/lib/frameworks/criteria-v1";
 
 /** Model and prompt version are saved on every row, so a change is traceable (spec 3.4). */
 export const MODEL = "claude-haiku-5-5";
-export const PROMPT_VERSION = "v2"; // v2 (Dec 8): framework citations, spec §3.11
+export const PROMPT_VERSION = "v3"; // v2 (Dec 8): framework citations, spec §3.11; v3 (Dec 10): 3 short reasons and 3 short controls, Decision 014
 
 // ---------------------------------------------------------------------------
 // [D4] Thin-input check: code stops before calling the AI (no cost) when the
@@ -40,14 +40,18 @@ const citedItem = z.strictObject({
   text: item,
   criteria: z.array(z.enum(CRITERIA_IDS)).min(1).max(2),
 });
-const cited3to5 = z.array(citedItem).min(3).max(5);
+// [D14] The panel shows exactly 3 of each, numbered, so a reviewer can point to "control 2".
+// The prompt asks for exactly 3, most important first. If the model still sends 4 or 5, keep
+// the first 3 instead of failing the whole assessment (a retry costs time and money).
+export const ITEMS_SHOWN = 3;
+const citedTop3 = z.array(citedItem).min(ITEMS_SHOWN).max(5).transform((list) => list.slice(0, ITEMS_SHOWN));
 
 export const aiOutputSchema = z.discriminatedUnion("status", [
   z.strictObject({
     status: z.literal("complete"),
     risk_level: z.enum(RISK_LEVELS),
-    reasons: cited3to5,
-    controls: cited3to5,
+    reasons: citedTop3,
+    controls: citedTop3,
     missing_info: z.array(z.string()).max(0).optional(), // tolerated only if empty
   }),
   z.strictObject({

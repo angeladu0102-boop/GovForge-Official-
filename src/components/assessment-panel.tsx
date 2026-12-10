@@ -225,10 +225,11 @@ function CompleteResult({ assessment: a, onOverridden, flash }: {
   );
 }
 
-/** A list of reasons or controls, each with its framework tags (spec §3.11, [D8]). */
+/** A numbered list of reasons or controls, each with its framework tags (spec §3.11, [D8]).
+ *  Numbered (Decision 014) so a reviewer can say "control 2" in a meeting or a review note. */
 function CitedList({ items, citations }: { items: string[]; citations?: string[][] }) {
   return (
-    <ul className="mt-2 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-ink marker:text-ink-3">
+    <ol className="mt-2 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-ink marker:font-semibold marker:text-ink-2">
       {items.map((text, i) => (
         <li key={`${i}-${text}`}>
           {text}
@@ -239,7 +240,7 @@ function CitedList({ items, citations }: { items: string[]; citations?: string[]
           )}
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }
 

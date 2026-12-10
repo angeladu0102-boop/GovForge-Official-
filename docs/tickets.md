@@ -53,7 +53,7 @@ A ticket is done only when **all** of these are true:
 **Priority:** Must · **Size:** L · **Depends on:** T1
 
 **Acceptance criteria**
-- Given a saved tool, when I click Assess, then within 30 seconds I see Low/Medium/High, 3–5 reasons tied to what I entered, and 3–5 recommended controls.
+- Given a saved tool, when I click Assess, then within 30 seconds I see Low/Medium/High, 3 numbered reasons tied to what I entered, and 3 numbered recommended controls (Decision 014; was 3–5).
 - The result is labeled "AI draft, review before relying on it" with the date and the inputs used.
 - If I edit any detail sent to the AI (name, vendor, purpose or data types) and save, the old assessment is marked "Out of date, re-assess". *(Widened from "data types" in the tech spec, Nov 23.)*
 - The risk level is never below the floor set by the data types (Decision 006); if the floor raised it, the result says why.
