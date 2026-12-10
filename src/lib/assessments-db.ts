@@ -53,9 +53,11 @@ export type NewAssessment = {
   | { status: "insufficient_info"; missingInfo: string[] }
 );
 
-export async function insertAssessment(a: NewAssessment): Promise<Assessment> {
-  const supabase = await createClient();
-  const base = {
+/** The database row for a new assessment. Shared by the API route and the one-time re-assess script (Decision 017). */
+export function toInsertRow(a: NewAssessment) {
+  // One flat row; the fields that don't apply are null (the DB check constraint enforces which).
+  const complete = a.status === "complete" ? a : null;
+  return {
     tool_id: a.toolId,
     org_id: a.orgId,
     created_by: a.createdBy,
@@ -64,11 +66,6 @@ export async function insertAssessment(a: NewAssessment): Promise<Assessment> {
     model: a.model,
     prompt_version: a.promptVersion,
     status: a.status,
-  };
-  // One flat row; the fields that don't apply are null (the DB check constraint enforces which).
-  const complete = a.status === "complete" ? a : null;
-  const row = {
-    ...base,
     ai_level: complete?.aiLevel ?? null,
     floor_level: complete?.floorLevel ?? null,
     floor_reason: complete?.floorReason ?? null,
@@ -79,6 +76,11 @@ export async function insertAssessment(a: NewAssessment): Promise<Assessment> {
     criteria_version: complete?.criteriaVersion ?? null,
     missing_info: a.status === "insufficient_info" ? a.missingInfo : null,
   };
+}
+
+export async function insertAssessment(a: NewAssessment): Promise<Assessment> {
+  const supabase = await createClient();
+  const row = toInsertRow(a);
 
   const { data, error } = await supabase.from("assessments").insert(row).select(ASSESSMENT_COLUMNS).single();
   if (error) throw new Error(`insertAssessment: ${error.code} ${error.message}`);

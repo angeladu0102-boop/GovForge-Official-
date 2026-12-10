@@ -8,7 +8,7 @@ Five records that show how the product thinks:
 - **[013 Framework citations](013-framework-grounded-assessments.md):** the AI may cite only a hand-verified list of EU AI Act and NIST AI RMF criteria, so tags are traceable and never made up.
 - **[012 Public demo](012-public-demo-access.md):** anyone can try it in a private sandbox, with per-visitor and global AI cost limits set in advance.
 - **[016 Migrations before code](016-migrations-before-code.md):** the release rule written after a real 30-minute production incident.
-- **[015 Current format on read](015-current-format-on-read.md):** a format change shown everywhere at once, without rewriting the audit trail.
+- **[015 Current format on read](015-current-format-on-read.md) and [017 One-time re-assessment](017-one-time-reassessment.md):** a format change shown everywhere at once without rewriting the audit trail, then a decision revisited when the bar went up, with each earlier objection answered.
 
 ## All decisions
 | # | Decision | Tradeoff accepted |
@@ -29,3 +29,4 @@ Five records that show how the product thinks:
 | [014](014-three-numbered-items.md) | 3 short, numbered reasons and controls | Less detail per result, easier to review and discuss |
 | [015](015-current-format-on-read.md) | Show old results in the current format | Older results show 3 of their items on screen |
 | [016](016-migrations-before-code.md) | Database changes reach prod before code | A manual checkbox instead of automation |
+| [017](017-one-time-reassessment.md) | Re-assess untagged results once, dry run first | A manual run, with cost and scope shown before anything is written |
