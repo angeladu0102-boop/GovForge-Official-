@@ -37,17 +37,17 @@ Companies are adopting AI tools faster than they can review them. Most small and
 
 ## Why each feature exists
 
-Every feature traces back to a finding in information systems research or to a framework. Details and the interview questions each one should answer: [Decision 018](docs/decisions/018-research-grounded-governance-features.md).
+Each feature traces to a peer-reviewed finding in information systems research, to the EU AI Act or NIST AI RMF, or to practitioner feedback. I cite only papers whose findings I read (abstract or full text); papers I could only see by title are left out until I read them. Next, each feature goes in front of the researcher behind it in a 20-minute prototype walkthrough, and what they say decides whether it stays, changes or goes. Full reasoning: [Decision 018](docs/decisions/018-research-grounded-governance-features.md) · [PRD Evidence](docs/PRD.md#evidence-added-dec-10-2026).
 
-| Feature | Grounded in | Finding |
-|---|---|---|
-| Register of tools | Papagiannidis, Mikalef & Conboy (2025), *JSIS* | Responsible AI governance is structural, relational and procedural practices; an inventory is the structural base |
-| Shadow-AI status + need it meets | Jung & Winter (2025), *JAIS*; Kathuria et al. (2026), *ISR* | Organizations assess AI with vendor materials, but end users should be heard; employee-led AI projects outperform top-down ones |
-| Reviewer override with a reason | Smith et al. (2026), *ISJ* | Human discretion in decisions is one of six practices that make public-sector AI use trusted |
-| Override direction insight | Basu, Dennis, Garimella & Han (2026), *ISR* | Experts treat AI advice differently depending on its direction |
-| Review due by risk | Papagiannidis et al. (2025); NIST AI RMF Manage | Governance must continue through monitoring and evaluation |
-| Framework tags, AI-literacy training | EU AI Act Art. 4, 5, 6, 50; NIST AI RMF | Primary law and framework text, linked from each tag |
-| "Not a penalty" wording for shadow AI | Wei, Zhang & Dong (2026), *ISR* | Positive feedback raises AI-policy compliance; negative feedback lowers it |
+| Feature | Why it exists | Backed by | Next step |
+|---|---|---|---|
+| **AI tool register** | You can't govern tools you can't see | Papagiannidis, Mikalef & Conboy (2025), *JSIS*: responsible AI governance is structural, relational and procedural practices; an inventory is the structural base | Walkthrough with Papagiannidis and Mikalef |
+| **Shadow-AI status + need it meets** | People already use AI without approval; logging it without blame shows real demand | Jung & Winter (2025), *JAIS*: assessments lean on vendor materials, and end users should be heard. Kathuria et al. (2026), *ISR*: employee-led AI projects outperform top-down ones. Practitioner input: over-restriction drives shadow AI | Walkthrough with Winter: is a self-reported status enough end-user input? |
+| **AI risk assessment with a risk floor** | A consistent first view in seconds; code stops the AI rating sensitive data too low | EU AI Act Art. 5, 6, 50; NIST AI RMF Map and Measure ([Decision 006](docs/decisions/006-risk-floor-rules.md), [Decision 013](docs/decisions/013-framework-grounded-assessments.md)) | Customer interviews with IT and compliance leads |
+| **Reviewer override with a reason** | AI output is a draft; a person decides and the reason stays on record | Smith et al. (2026), *ISJ*: human discretion in decisions is one of six practices behind trusted public-sector AI | Customer interviews |
+| **Override direction insight** | Shows whether reviewers raise or lower AI levels, an early sign of bias | Basu, Dennis, Garimella & Han (2026), *ISR*: experts treat AI advice differently depending on its direction | Walkthrough with Dennis: is this a fair test of that asymmetry? |
+| **Review due by risk** | A register goes stale; riskier tools are reviewed sooner (90 / 180 / 365 days) | Papagiannidis et al. (2025): governance has to continue through monitoring and evaluation; NIST AI RMF Manage | Walkthrough with Papagiannidis and Mikalef |
+| **AI-literacy training priority by team** | Turns the register into a training plan: teams using AI without approval come first | EU AI Act Art. 4 (AI literacy). Wei, Zhang & Dong (2026), *ISR*: positive feedback raises AI-policy compliance, negative feedback lowers it | Walkthrough with Riemer and Peter: is unapproved use the right signal for training need? |
 
 <details><summary>Full citations</summary>
 
@@ -76,6 +76,13 @@ More detail: [Architecture](docs/architecture.md) · [Product spec (PRD)](docs/P
 I built GovForge as the product manager, directing Claude Code as my engineering team. I wrote the product spec and user stories, made each technical and product decision from a set of options, and recorded the reasoning in the [decision log](docs/decisions/). Every change went through a pull request with tests. The [build log](docs/BUILD_LOG.md) records what was built, what broke, and what I learned, stage by stage.
 
 The product is v0.1. The problem and users are still assumptions until customer interviews are done, and the [PRD](docs/PRD.md) says so.
+
+**Where to look (5 minutes):**
+- [Decision log: start here](docs/decisions/README.md#start-here): the six decisions that show how the product thinks.
+- [Decision 018](docs/decisions/018-research-grounded-governance-features.md): features traced to IS research, and the interview question that could change each one.
+- [Test results](docs/test-results.md): unit tests, the AI eval ship gate, and the two-organization isolation check.
+- [Operations](docs/operations.md#incidents): release checklist and a blameless incident log.
+- [Build log](docs/BUILD_LOG.md): stage by stage, including what went wrong.
 
 ---
 
@@ -161,7 +168,9 @@ The unit tests run offline with no keys and no cost. `npm run eval` runs the AI 
 
 ## What's next
 
-- Customer interviews with IT, operations and compliance leads to test the core assumptions (0 of 12 done so far).
+- **Expert validation (Dec 2026 to Jan 2027):** 20-minute prototype walkthroughs with six information systems researchers whose work backs GovForge, one feature each (see the table above). Findings go into docs/interviews/ and change the backlog.
+- **Customer interviews** with IT, operations and compliance leads to test the core assumptions (0 of 12 done so far).
+- **Vendor data terms:** deployment type (including self-hosted), data agreement signed, and whether the vendor trains on your data. Deferred until interviews show buyers ask for it.
 - A clear verdict (Go, Pilot or Kill) above each assessment, with the controls as its conditions.
 - Assessment history per tool, filtering by risk level and team, and CSV export for auditors.
 
