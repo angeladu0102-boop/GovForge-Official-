@@ -492,11 +492,34 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 ---
 
-## Dec 10, 2026 — Where to resume
-**State:** PR for `feat/interview-prototype` is open (Decision 018). Main has everything through PR #23.
+## Dec 15, 2026 — Controls reduce risk, never remove it (Decision 019)
+**Why:** In the Dec 10 prototype review, Prof. Michael Cahalane said recommended controls should be about mitigating risk, not eliminating it, and should point to other tools where they help. A control that reads as "this fixes it" invites the over-trust the PRD lists as the top risk.
+
+**What we did** (branch `feat/controls-reduce-risk`)
+- Chose "prompt and screen" over screen wording only or new structured fields (Decision 019).
+- **Prompt v4:** each control says what risk it lowers; no "eliminates", "guarantees" or "risk-free"; one control can move the use to a safer kind of tool or plan, never a named competitor.
+- **Results screen:** a line under Recommended controls: "These lower the risk; they don't remove it."
+- **Ship gate:** the AI eval now fails on "removes risk" wording in any control; unit tests check the demo samples the same way.
+- Demo samples left as they are: no such wording, and rewording them would need a migration for wording alone.
+
+**Test results**
+- Unit tests 133/133 (11 new for the wording check). Type check and lint clean.
+- AI eval: to run before merge (needs the API key), because the prompt changed.
+
+**TPM concepts**
+- Turning expert feedback into a testable rule: the advice became a prompt rule plus an eval check, not just new copy.
+- Guarding against over-trust: say what a control can't do, the same reason the result is labeled an AI draft.
+- Scope under constraint: no database change; structured fields wait for interview evidence.
+
+**What went wrong:** nothing yet; the eval is the open check.
+
+---
+
+## Dec 15, 2026 — Where to resume
+**State:** PR for `feat/controls-reduce-risk` is open (Decision 019). Main has everything through PR #25 (Decision 018).
 
 **Next steps, in order:**
-1. Run `007_tool_status_and_need.sql` on dev, test in the demo, then on prod **before** merging (Decision 016).
-2. Merge the PR, then smoke test: Try the demo → insights show 2 unapproved, ↑1 / ↓1, training list.
-3. Professor walkthroughs: one feature per meeting (see Decision 018); log feedback in docs/interviews/.
-4. Later: vendor data terms (deployment, DPA, trains on data), B9, Stage 7.
+1. Run `npm run eval` on the branch; it must pass, with 0 "removes risk" words in controls. Paste the table into docs/test-results.md.
+2. Open a tool locally, assess it, and check the new line under Recommended controls and that each control says what it lowers.
+3. Merge the PR (no database change, so no migration step).
+4. Professor walkthroughs: one feature per meeting (Decision 018); log feedback in docs/interviews/.

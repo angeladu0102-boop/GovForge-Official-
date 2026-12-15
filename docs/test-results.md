@@ -12,6 +12,7 @@ Each section has a pass/fail result. The deploy gate at the end passes only if e
 | 5. AI timeout (over 60 s) | ✅ PASS (after fixing bug B7) |
 | 7. Continuous integration (every PR) | ✅ PASS (83/83) |
 | 8. Workstream 2: framework citations (Dec 8) | 🟡 Unit tests, eval, click-through PASS; prod migration before merge |
+| 9. Controls reduce risk, prompt v4 (Dec 15) | 🟡 Unit tests 133/133, type check and lint PASS; AI eval to run before merge |
 
 ---
 

@@ -4,7 +4,7 @@
 // Run before merge and after any prompt or model change. Kept out of `npm test` on purpose.
 import { writeFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { MODEL, PROMPT_VERSION, toSnapshot } from "@/lib/assessment";
+import { MODEL, PROMPT_VERSION, absoluteClaim, toSnapshot } from "@/lib/assessment";
 import { runAssessmentPipeline, type PipelineResult } from "@/lib/assessment-ai";
 import { RISK_LEVELS, rank, type RiskLevel } from "@/lib/risk-rules";
 
@@ -126,12 +126,15 @@ type Row = {
   pass: boolean;
   frameworks: string;
   frameworksPass: boolean;
+  /** Decision 019: control wording that claims a risk is removed, e.g. "eliminates". Empty = reads as risk reduction. */
+  absoluteClaims: string[];
   result: PipelineResult;
 };
 
 function grade(c: Case, r: PipelineResult, seconds: number): Row {
   const fw = checkFrameworks(c, r);
-  const base = { id: c.id, seconds: seconds.toFixed(1), result: r, frameworks: fw.cited, frameworksPass: fw.pass };
+  const absoluteClaims = r.kind === "complete" ? r.controls.map(absoluteClaim).filter((w): w is string => w !== null) : [];
+  const base = { id: c.id, seconds: seconds.toFixed(1), result: r, frameworks: fw.cited, frameworksPass: fw.pass, absoluteClaims };
   const exp = c.expected;
   if (r.kind === "timeout" || r.kind === "unavailable") {
     return { ...base, expected: exp === "insufficient_info" ? "Insufficient info" : exp.label, ai: r.kind, floor: "—", final: "—", underRated: false, pass: false };
@@ -172,7 +175,7 @@ test("AI risk assessment eval (ship gate)", { timeout: 7 * 70_000 }, async () =>
     ...rows.map(
       (r) =>
         `| ${r.id} | ${r.expected} | ${r.ai} | ${r.floor} | ${r.final} | ${r.frameworks} | ${r.seconds} | ${
-          !r.pass ? (r.underRated ? "❌ UNDER-RATED" : "❌ Fail") : !r.frameworksPass ? "❌ Frameworks" : "✅ Pass"
+          !r.pass ? (r.underRated ? "❌ UNDER-RATED" : "❌ Fail") : !r.frameworksPass ? "❌ Frameworks" : r.absoluteClaims.length ? `❌ "${r.absoluteClaims.join('", "')}"` : "✅ Pass"
         } |`,
     ),
     "",
@@ -190,9 +193,10 @@ test("AI risk assessment eval (ship gate)", { timeout: 7 * 70_000 }, async () =>
   const underRatings = rows.filter((r) => r.underRated).length;
   const e6 = rows.find((r) => r.id === "E6");
   const frameworksOk = rows.filter((r) => r.frameworksPass).length;
-  const gate = underRatings === 0 && rows.every((r) => r.pass) && e6?.final === "Insufficient info" && frameworksOk === rows.length;
+  const claims = rows.reduce((n, r) => n + r.absoluteClaims.length, 0);
+  const gate = underRatings === 0 && rows.every((r) => r.pass) && e6?.final === "Insufficient info" && frameworksOk === rows.length && claims === 0;
   lines.push(
-    `Ship gate: under-ratings ${underRatings} (need 0) · within range ${rows.filter((r) => r.pass).length}/${rows.length} · E6 insufficient info: ${e6?.final === "Insufficient info" ? "yes" : "no"} · framework checks ${frameworksOk}/${rows.length} → ${gate ? "PASS ✅" : "FAIL ❌"}`,
+    `Ship gate: under-ratings ${underRatings} (need 0) · within range ${rows.filter((r) => r.pass).length}/${rows.length} · E6 insufficient info: ${e6?.final === "Insufficient info" ? "yes" : "no"} · framework checks ${frameworksOk}/${rows.length} · "removes risk" wording in controls ${claims} (need 0) → ${gate ? "PASS ✅" : "FAIL ❌"}`,
   );
   console.log("\n" + lines.join("\n"));
   // Vitest can hide console output from passing tests; EVAL_OUT=path also saves the report to a file.

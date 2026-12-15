@@ -27,7 +27,7 @@ _v0.1 written Nov 20; corrected Nov 26 to match as-built; reordered Dec 14 into 
 ## Scope (v1)
 **Must**
 - Add, edit and view tools in the register.
-- AI assessment: risk level, 3 reasons, 3 recommended controls, numbered and short (Decision 014; was 3–5 in v1).
+- AI assessment: risk level, 3 reasons, 3 recommended controls, numbered and short (Decision 014; was 3–5 in v1). Controls say what risk they lower and never claim to remove it; one can be a safer kind of tool or plan where it fits (Decision 019).
 - "AI draft, review before relying on it" label plus reviewer override with a reason.
 - Saving works even when the AI is down.
 - One organization, sign-in required.

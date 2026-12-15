@@ -7,7 +7,7 @@ import { DEMO_SAMPLE_MODEL, findDemoSample } from "@/lib/demo-samples";
 
 /** Model and prompt version are saved on every row, so a change is traceable (spec 3.4). */
 export const MODEL = "claude-haiku-5-5";
-export const PROMPT_VERSION = "v3"; // v2 (Dec 8): framework citations, spec §3.11; v3 (Dec 10): 3 short reasons and 3 short controls, Decision 014
+export const PROMPT_VERSION = "v4"; // v2 (Dec 8): framework citations, spec §3.11; v3 (Dec 10): 3 short reasons and 3 short controls, Decision 014; v4 (Dec 15): controls reduce risk, Decision 019
 
 // ---------------------------------------------------------------------------
 // [D4] Thin-input check: code stops before calling the AI (no cost) when the
@@ -66,6 +66,19 @@ export type AiOutput = z.infer<typeof aiOutputSchema>;
 
 /** [D10] Citations stored next to reasons/controls, same order. null = assessed before v2. */
 export type Citations = { reasons: string[][]; controls: string[][] };
+
+// ---------------------------------------------------------------------------
+// Decision 019: a control lowers risk; it never removes it. Words that claim a control
+// removes, guarantees against or ends a risk are checked by the eval (ship gate) and by
+// unit tests on the demo samples. Not a hard validation: failing a whole assessment over
+// one word would cost a retry, so the eval catches it before a prompt change ships.
+// ---------------------------------------------------------------------------
+const ABSOLUTE_CLAIM = /\b(eliminat\w*|guarantee\w*|risk[- ]free|zero risk|no risk|fully (?:protect|secure|safe)\w*|completely (?:protect|secure|safe|remov)\w*|prevents? all|removes? (?:the|all|any) risk\w*)\b/i;
+
+/** The words in a control that claim it removes a risk, or null if it reads as risk reduction. */
+export function absoluteClaim(text: string): string | null {
+  return text.match(ABSOLUTE_CLAIM)?.[0] ?? null;
+}
 
 // ---------------------------------------------------------------------------
 // [D2] Inputs snapshot and "Out of date": any input sent to the AI changed.
