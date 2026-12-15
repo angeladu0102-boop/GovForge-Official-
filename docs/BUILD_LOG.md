@@ -504,22 +504,22 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 **Test results**
 - Unit tests 133/133 (11 new for the wording check). Type check and lint clean.
-- AI eval: to run before merge (needs the API key), because the prompt changed.
+- AI eval: PASS on prompt v4 (7/7 in range, 0 under-ratings, 0 "removes risk" words). The safer-option rule showed up where it should: E3 moves customer emails out of a free public chatbot to an enterprise workspace, and E5 moves health data to a business plan with a data processing agreement. Table in docs/test-results.md §9.
 
 **TPM concepts**
 - Turning expert feedback into a testable rule: the advice became a prompt rule plus an eval check, not just new copy.
 - Guarding against over-trust: say what a control can't do, the same reason the result is labeled an AI draft.
 - Scope under constraint: no database change; structured fields wait for interview evidence.
 
-**What went wrong:** nothing yet; the eval is the open check.
+**What went wrong:** local setup after re-cloning the repo. The demo failed because `.env.local` still had placeholder Supabase values, then the register failed with "column tools.status does not exist": the dev database had migration 005 but not 006 or 007. Our release checklist makes sure prod gets each migration before merge (Decision 016), but nothing checked that dev kept up. Fixed by running 006 then 007 on dev. Lesson: after any fresh setup, run the migration check query on dev before testing.
 
 ---
 
 ## Dec 15, 2026 — Where to resume
-**State:** PR for `feat/controls-reduce-risk` is open (Decision 019). Main has everything through PR #25 (Decision 018).
+**State:** PR #27 for `feat/controls-reduce-risk` is open (Decision 019). AI eval passed on prompt v4 (docs/test-results.md §9). Main has everything through PR #25 (Decision 018). Dev database is up to date (migrations 006 and 007 run Dec 15).
 
 **Next steps, in order:**
-1. Run `npm run eval` on the branch; it must pass, with 0 "removes risk" words in controls. Paste the table into docs/test-results.md.
-2. Open a tool locally, assess it, and check the new line under Recommended controls and that each control says what it lowers.
-3. Merge the PR (no database change, so no migration step).
+1. Open a tool locally, assess it, and check the new line under Recommended controls and that each control says what it lowers.
+2. Merge PR #27 (no database change, so no migration step).
+3. Run the migration check query on govforge-prod to confirm 006 and 007 are there.
 4. Professor walkthroughs: one feature per meeting (Decision 018); log feedback in docs/interviews/.

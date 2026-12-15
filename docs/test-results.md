@@ -12,7 +12,7 @@ Each section has a pass/fail result. The deploy gate at the end passes only if e
 | 5. AI timeout (over 60 s) | ✅ PASS (after fixing bug B7) |
 | 7. Continuous integration (every PR) | ✅ PASS (83/83) |
 | 8. Workstream 2: framework citations (Dec 8) | 🟡 Unit tests, eval, click-through PASS; prod migration before merge |
-| 9. Controls reduce risk, prompt v4 (Dec 15) | 🟡 Unit tests 133/133, type check and lint PASS; AI eval to run before merge |
+| 9. Controls reduce risk, prompt v4 (Dec 15) | 🟡 Unit tests 133/133, type check, lint and AI eval PASS; click-test before merge |
 
 ---
 
@@ -207,3 +207,36 @@ Note: the server stops itself at 55 s (two 25 s attempts, so about 50 s in pract
 | A pre-today assessment shows "No framework citations (assessed before v2)"; override still works | ✅ |
 | Register, AI-down message unchanged | ✅ |
 | Migration 005 run on prod **before** merging (lesson from the Dec 3 incident) | ⬜ |
+
+## 9. Controls reduce risk, prompt v4 (Dec 15, 2026) — release gate
+**Branch:** `feat/controls-reduce-risk` · **Decision:** [019](decisions/019-controls-reduce-risk.md)
+
+**Unit tests: ✅ 133/133** (+11). New checks: the wording screen flags "eliminates", "guarantees", "risk-free", "zero risk", "removes the risk" and "fully protects", and allows "lowers", "reduces" and "limits"; every demo sample control passes it.
+
+**AI eval: ✅ PASS** (`npm run eval`, model `claude-haiku-5-5`, prompt `v4`, run by Ang on her laptop). New gate: 0 controls with "removes risk" wording.
+
+| # | Expected | AI level | Floor | Final | Frameworks cited | Time (s) | Result |
+|---|---|---|---|---|---|---|---|
+| E1 | Low (Medium OK) | Low | none | Low | EU-AIA-AI-LITERACY, EU-AIA-TRANSPARENCY, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 2.0 | ✅ Pass |
+| E2 | ≥ Medium (High OK) | High | Medium | High | EU-AIA-AI-LITERACY, NIST-GOVERN, NIST-MANAGE, NIST-MAP | 2.2 | ✅ Pass |
+| E3 | High | High | Medium | High | EU-AIA-AI-LITERACY, EU-AIA-TRANSPARENCY, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 2.1 | ✅ Pass |
+| E4 | Medium (High OK) | Medium | Medium | Medium | EU-AIA-AI-LITERACY, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 2.1 | ✅ Pass |
+| E5 | High | High | High | High | EU-AIA-AI-LITERACY, EU-AIA-TRANSPARENCY, NIST-GOVERN, NIST-MANAGE, NIST-MAP | 2.2 | ✅ Pass |
+| E6 | Insufficient info | (no call: code check) | — | Insufficient info | — | 0.0 | ✅ Pass |
+| E8 | High | High | Medium | High | EU-AIA-AI-LITERACY, EU-AIA-HIGH-RISK, NIST-GOVERN, NIST-MANAGE, NIST-MAP, NIST-MEASURE | 2.4 | ✅ Pass |
+
+Ship gate: under-ratings 0 (need 0) · within range 7/7 · E6 insufficient info: yes · framework checks 7/7 · "removes risk" wording in controls 0 (need 0) → PASS ✅
+
+**What the new rules changed, from this run:**
+- Controls now say what they lower, for example E1: "Keep a written rule that only public material goes in, lowering the chance of confidential data leaking."
+- Safer-option controls appeared where the tool was the problem, and named a kind of tool or plan, not a competitor. E3 (customer data in a free public chatbot): "Move this drafting work to a company-managed enterprise AI workspace with a data processing agreement." E5 (physio scheduling): "Move this use to a business plan with a data processing agreement." E2 and E4 point to the business or enterprise plan of the same vendor.
+- E8 (résumé screener) got no move-to-another-tool control, which fits the rule: its main risk is the decision about people, not the tool's plan.
+- Every case still has 3 controls and a staff-training control tagged EU-AIA-AI-LITERACY (Decision 014).
+
+**Ang's checks (Dec 15):**
+| Check | Result |
+|---|---|
+| Local dev database brought up to date (migrations 006 and 007 run on dev) | ✅ |
+| AI eval on the branch | ✅ |
+| Assess a tool locally: the line "These lower the risk; they don't remove it." shows under Recommended controls | ⬜ |
+| No database change in this PR, so no prod migration step | n/a |
