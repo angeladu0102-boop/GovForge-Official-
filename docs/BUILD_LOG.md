@@ -523,3 +523,16 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 2. Merge PR #27 (no database change, so no migration step).
 3. Run the migration check query on govforge-prod to confirm 006 and 007 are there.
 4. Professor walkthroughs: one feature per meeting (Decision 018); log feedback in docs/interviews/.
+
+---
+
+## Dec 16, 2026 — GovForge icon and interface exploration
+
+**Status** — Awaiting Ang’s design selection on `design/govforge-ui-ux`. Documentation only. No app changes or merge.
+
+- Reviewed the register, existing paper, ink and moss palette, and [Apple’s app icon guidance](https://developer.apple.com/design/human-interface-guidelines/app-icons).
+- Compared three marks (Folded G, Register, Lens) and two layouts (register first, review alongside). The concept board uses illustrative data and navigation.
+- Proposed the Folded G for brand recognition, the register for comparing tools, and a detail pane for reviewing reasons and controls without losing the selected row. Keep risk, approval and AI draft status distinct.
+- Before implementation, confirm the direction with Ang. Check small icon sizes, contrast, keyboard navigation and mobile layout during implementation. No runtime tests ran for this documentation update.
+
+For each redesign change, record the scope, rationale, affected files, checks and results, open issues, and relevant commit or PR in this log. Link significant approved choices to the [decision log](decisions/README.md). Merge to main requires Ang’s explicit approval.
