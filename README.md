@@ -70,7 +70,18 @@ Each feature traces to a peer-reviewed finding in information systems research, 
 | AI | Claude API (Claude Haiku), structured JSON output validated with Zod |
 | Testing | Vitest unit tests on every pull request, an AI eval suite, and organization isolation checks |
 
-More detail: [Architecture](docs/architecture.md) · [Product spec (PRD)](docs/PRD.md) · [Tech spec: AI assessment](docs/tech-spec-ai-assessment.md) · [Decision log (19 decisions)](docs/decisions/README.md) · [Test results](docs/test-results.md) · [Build log](docs/BUILD_LOG.md)
+More detail: [Architecture](docs/architecture.md) · [Product spec (PRD)](docs/PRD.md) · [Tech spec: AI assessment](docs/tech-spec-ai-assessment.md) · [Decision log](docs/decisions/README.md) · [Test results](docs/test-results.md) · [Build log](docs/BUILD_LOG.md)
+
+## By the numbers (verified Dec 16, 2026)
+
+Counted on `main` at commit `6d3c18a` (merge of PR #27). These are dated on purpose: documentation-only pull requests after this date don't update them, so they can lag the live repo until the next re-check ([Decision 020](docs/decisions/020-dated-metrics.md)).
+
+| Metric | Value | How it's counted |
+|---|---|---|
+| Automated tests | **133** (10 files) | `npm test`; GitHub Actions runs exactly these on every pull request |
+| Tenant-isolation checks | **21** (12 + 9) | `npm run check:orgs` against a live database; a **separate** suite, not part of the 133 and not run in CI |
+| Decision records | **19** (001 to 019) | Files in [docs/decisions/](docs/decisions/), not counting the index |
+| Merged pull requests | **26** (#1 to #14, #16 to #27) | Merge commits on `main`; #15 was closed without merging |
 
 ## How it was made
 
