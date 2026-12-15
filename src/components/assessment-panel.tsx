@@ -193,6 +193,8 @@ function CompleteResult({ assessment: a, onOverridden, flash }: {
       <CitedList items={a.reasons} citations={a.citations?.reasons} />
 
       <h3 className="label mt-6">Recommended controls</h3>
+      {/* Decision 019: controls reduce risk, they don't remove it (Prof. Cahalane, Dec 10). */}
+      <p className="hint mt-1">These lower the risk; they don&apos;t remove it. Some risk remains after every control.</p>
       <CitedList items={a.controls} citations={a.citations?.controls} />
 
       <p className="hint mt-5 leading-relaxed">

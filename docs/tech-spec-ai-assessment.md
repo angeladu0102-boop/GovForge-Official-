@@ -5,6 +5,8 @@
 
 > **Amended Dec 8, 2026 (Workstream 2, [Decision 013](decisions/013-framework-grounded-assessments.md)):** reasons and controls now cite criteria from a verified, versioned list. See §3.11 and the updated §3.4 and §7 (new eval case E8; E7 is the existing stubbed floor test). New decisions are [D8]–[D10].
 
+> **Amended Dec 15, 2026 ([Decision 019](decisions/019-controls-reduce-risk.md)):** prompt v4. Each control says what risk it lowers and never claims to remove it; one control can be a move to a safer kind of tool or plan. The eval (§7) also fails on "removes risk" wording in controls.
+
 > **What a tech spec is for.** The PRD says *what* and *why*. The architecture says *what the system is made of*. This spec says *exactly how one significant feature will work* before anyone builds it, so engineering doesn't have to guess and the trade-offs are written down. Decisions made while writing this spec are marked **[D#]**.
 
 ---

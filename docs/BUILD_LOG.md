@@ -492,11 +492,34 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 ---
 
-## Dec 10, 2026 — Where to resume
-**State:** PR for `feat/interview-prototype` is open (Decision 018). Main has everything through PR #23.
+## Dec 15, 2026 — Controls reduce risk, never remove it (Decision 019)
+**Why:** In the Dec 10 prototype review, Prof. Michael Cahalane said recommended controls should be about mitigating risk, not eliminating it, and should point to other tools where they help. A control that reads as "this fixes it" invites the over-trust the PRD lists as the top risk.
+
+**What we did** (branch `feat/controls-reduce-risk`)
+- Chose "prompt and screen" over screen wording only or new structured fields (Decision 019).
+- **Prompt v4:** each control says what risk it lowers; no "eliminates", "guarantees" or "risk-free"; one control can move the use to a safer kind of tool or plan, never a named competitor.
+- **Results screen:** a line under Recommended controls: "These lower the risk; they don't remove it."
+- **Ship gate:** the AI eval now fails on "removes risk" wording in any control; unit tests check the demo samples the same way.
+- Demo samples left as they are: no such wording, and rewording them would need a migration for wording alone.
+
+**Test results**
+- Unit tests 133/133 (11 new for the wording check). Type check and lint clean.
+- AI eval: PASS on prompt v4 (7/7 in range, 0 under-ratings, 0 "removes risk" words). The safer-option rule showed up where it should: E3 moves customer emails out of a free public chatbot to an enterprise workspace, and E5 moves health data to a business plan with a data processing agreement. Table in docs/test-results.md §9.
+
+**TPM concepts**
+- Turning expert feedback into a testable rule: the advice became a prompt rule plus an eval check, not just new copy.
+- Guarding against over-trust: say what a control can't do, the same reason the result is labeled an AI draft.
+- Scope under constraint: no database change; structured fields wait for interview evidence.
+
+**What went wrong:** local setup after re-cloning the repo. The demo failed because `.env.local` still had placeholder Supabase values, then the register failed with "column tools.status does not exist": the dev database had migration 005 but not 006 or 007. Our release checklist makes sure prod gets each migration before merge (Decision 016), but nothing checked that dev kept up. Fixed by running 006 then 007 on dev. Lesson: after any fresh setup, run the migration check query on dev before testing.
+
+---
+
+## Dec 15, 2026 — Where to resume
+**State:** PR #27 for `feat/controls-reduce-risk` is open (Decision 019). AI eval passed on prompt v4 (docs/test-results.md §9). Main has everything through PR #25 (Decision 018). Dev database is up to date (migrations 006 and 007 run Dec 15).
 
 **Next steps, in order:**
-1. Run `007_tool_status_and_need.sql` on dev, test in the demo, then on prod **before** merging (Decision 016).
-2. Merge the PR, then smoke test: Try the demo → insights show 2 unapproved, ↑1 / ↓1, training list.
-3. Professor walkthroughs: one feature per meeting (see Decision 018); log feedback in docs/interviews/.
-4. Later: vendor data terms (deployment, DPA, trains on data), B9, Stage 7.
+1. Open a tool locally, assess it, and check the new line under Recommended controls and that each control says what it lowers.
+2. Merge PR #27 (no database change, so no migration step).
+3. Run the migration check query on govforge-prod to confirm 006 and 007 are there.
+4. Professor walkthroughs: one feature per meeting (Decision 018); log feedback in docs/interviews/.

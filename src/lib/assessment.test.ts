@@ -1,6 +1,7 @@
 // Unit tests for assessment rules: output validation, thin input ([D4]), out of date ([D2]), override input.
 import { describe, expect, it } from "vitest";
-import { aiOutputSchema, currentFormat, isOutOfDate, overrideInputSchema, thinInputCheck, toSnapshot } from "@/lib/assessment";
+import { absoluteClaim, aiOutputSchema, currentFormat, isOutOfDate, overrideInputSchema, thinInputCheck, toSnapshot } from "@/lib/assessment";
+import { DEMO_SAMPLES } from "@/lib/demo-samples";
 import { CRITERIA } from "@/lib/frameworks/criteria-v1";
 
 const cite = (text: string, criteria: string[] = ["NIST-MAP"]) => ({ text, criteria });
@@ -159,5 +160,31 @@ describe("[D15] currentFormat: every result reads in today's format", () => {
     expect(out.citations?.controls[2]).toContain("EU-AIA-AI-LITERACY");
     expect(out.criteriaVersion).toBe("criteria-v1");
     expect(out.reasons[0]).toMatch(/personal accounts/);
+  });
+});
+
+describe("absoluteClaim (Decision 019: controls reduce risk, never remove it)", () => {
+  it.each([
+    "Use the enterprise plan to eliminate data leakage",
+    "This guarantees client data stays private",
+    "Makes the tool risk-free for client work",
+    "Turn on SSO, which prevents all unauthorized access",
+    "Fully secures every transcript",
+    "Removes the risk of oversharing",
+  ])("flags %j", (text) => {
+    expect(absoluteClaim(text)).not.toBeNull();
+  });
+
+  it.each([
+    "Turn off chat history to lower the chance client data is kept",
+    "Move this use to a company-managed enterprise workspace",
+    "Train staff on what can and cannot be pasted",
+    "Review sharing settings to reduce oversharing before rollout",
+  ])("allows %j", (text) => {
+    expect(absoluteClaim(text)).toBeNull();
+  });
+
+  it("no demo sample control claims to remove a risk", () => {
+    for (const s of DEMO_SAMPLES) for (const c of s.controls) expect(absoluteClaim(c.text), `${s.name}: ${c.text}`).toBeNull();
   });
 });
