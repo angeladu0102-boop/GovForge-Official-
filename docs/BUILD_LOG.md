@@ -536,3 +536,9 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 - Before implementation, confirm the direction with Ang. Check small icon sizes, contrast, keyboard navigation and mobile layout during implementation. No runtime tests ran for this documentation update.
 
 For each redesign change, record the scope, rationale, affected files, checks and results, open issues, and relevant commit or PR in this log. Link significant approved choices to the [decision log](decisions/README.md). Merge to main requires Ang’s explicit approval.
+
+### Dec 16 — Recommendation after product review (pending Ang’s approval)
+
+Prefer the Folded G and a register-first layout with a full assessment page. This revises the earlier side pane idea. The register has eight columns plus approval status and three insights. A walkthrough already found dense assessment text hard to discuss (Decision 014). Give the six numbered items, citations, residual risk and reviewer rationale room (Decisions 013, 014, 018, 019). Keep green branding separate from risk labels.
+
+Reviewed the PRD, decision index, relevant records, register, tool pages and styles. Validate against the PRD’s under-ten-minute first assessment goal and ask a reviewer to distinguish risk from approval and locate control 2 and its source. These are proposed checks, not measured results. Only this log changed.
