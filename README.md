@@ -70,7 +70,7 @@ Each feature traces to a peer-reviewed finding in information systems research, 
 | AI | Claude API (Claude Haiku), structured JSON output validated with Zod |
 | Testing | Vitest unit tests on every pull request, an AI eval suite, and organization isolation checks |
 
-More detail: [Architecture](docs/architecture.md) · [Product spec (PRD)](docs/PRD.md) · [Tech spec: AI assessment](docs/tech-spec-ai-assessment.md) · [Decision log (17 decisions)](docs/decisions/README.md) · [Test results](docs/test-results.md) · [Build log](docs/BUILD_LOG.md)
+More detail: [Architecture](docs/architecture.md) · [Product spec (PRD)](docs/PRD.md) · [Tech spec: AI assessment](docs/tech-spec-ai-assessment.md) · [Decision log (19 decisions)](docs/decisions/README.md) · [Test results](docs/test-results.md) · [Build log](docs/BUILD_LOG.md)
 
 ## How it was made
 
