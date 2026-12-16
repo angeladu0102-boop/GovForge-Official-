@@ -34,3 +34,4 @@ Seven records that show how the product thinks:
 | [017](017-one-time-reassessment.md) | Re-assess untagged results once, dry run first | A manual run, with cost and scope shown before anything is written |
 | [018](018-research-grounded-governance-features.md) | Shadow-AI status, review due and insights, grounded in IS research | No vendor data terms yet; insights calculated, not stored |
 | [019](019-controls-reduce-risk.md) | Controls reduce risk, never claim to remove it; suggest a safer kind of tool where it fits (expert feedback) | A prompt change and eval rerun; demo samples left as they are |
+| [020](020-dated-metrics.md) | Project metrics are dated snapshots, not live counts | Numbers can lag the repo between re-checks |

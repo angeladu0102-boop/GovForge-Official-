@@ -513,6 +513,18 @@ H3 is the riskiest because if it's wrong, the core feature has no buyer, even if
 
 **What went wrong:** local setup after re-cloning the repo. The demo failed because `.env.local` still had placeholder Supabase values, then the register failed with "column tools.status does not exist": the dev database had migration 005 but not 006 or 007. Our release checklist makes sure prod gets each migration before merge (Decision 016), but nothing checked that dev kept up. Fixed by running 006 then 007 on dev. Lesson: after any fresh setup, run the migration check query on dev before testing.
 
+## Dec 16, 2026 — Dated project metrics (Decision 020)
+**Why:** The README said "Decision log (17 decisions)" while the folder held 19, and the portfolio and resume carried their own copies of the counts. Live counts in three places go stale after almost every pull request.
+
+**What we did** (branch `claude/readme-metrics`)
+- Re-counted on `main` at `6d3c18a`: 133 automated tests (10 files), 21 tenant-isolation checks (12 + 9, a separate suite), 19 decision records, 26 merged pull requests.
+- README: a dated "By the numbers (verified Dec 16, 2026)" table with how each number is counted; the decision log link no longer carries a count.
+- Decision 020: metrics are dated snapshots, re-checked when a number that matters changes, not after every documentation-only PR.
+
+**TPM concepts**
+- Single source of truth with a date: a number is only checkable if it says when and where it was counted.
+- Keeping suites separate in reporting: 133 CI tests and 21 isolation checks are never added together.
+
 ---
 
 ## Dec 15, 2026 — Where to resume
